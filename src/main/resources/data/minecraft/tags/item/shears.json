@@ -1,14 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "required": false,
-      "id": "#c:tools/shears"
-    },
-    {
-      "required": false,
-      "id": "#c:tools/shear"
-    },
     "iska_utils:durable_shears"
   ]
 }
