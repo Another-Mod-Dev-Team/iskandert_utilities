@@ -1,13 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "required": false,
-      "id": "#minecraft:shears"
-    },
-    {
-      "required": false,
-      "id": "#c:tools/shears"
-    }
+    "iska_utils:durable_shears"
   ]
-} 
+}
