@@ -247,48 +247,18 @@ public class VectorBlock extends HorizontalDirectionalBlock {
     
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
-        boolean vertical = state.getValue(VERTICAL);
-        
-        // Check if the block can still survive
+        // Check if the block can still survive (e.g. the supporting block below was removed)
         if (!this.canSurvive(state, level, pos)) {
             if (!level.isClientSide) {
                 level.destroyBlock(pos, true); // Break the block and drop its item
             }
             return;
         }
-        
-        if (!vertical) {
-            // Horizontal placement logic
-            // Check if the changed block is above our vector block
-            if (fromPos.equals(pos.above())) {
-                BlockState aboveState = level.getBlockState(fromPos);
-                
-                // Check if the block above has a non-full or ethereal shape (no collision shape)
-                boolean shouldBreak = false;
-                
-                // Check if the block above has an empty or non-full collision shape (like vector plates)
-                VoxelShape collisionShape = aboveState.getCollisionShape(level, fromPos);
-                if (collisionShape.isEmpty() || !isFullBlock(collisionShape)) {
-                    shouldBreak = true;
-                }
-                
-                // If the block should break, break the vector block and drop the item
-                if (shouldBreak && !level.isClientSide) {
-                    level.destroyBlock(pos, true); // The second parameter 'true' makes the block drop its item
-                }
-            }
-        }
-        
+
+        // NOTE: no check on the block above — horizontal plates are supported only by the
+        // block below (canSurvive), so placing/removing any block above must not break them.
+
         super.neighborChanged(state, level, pos, block, fromPos, isMoving);
-    }
-    
-    /**
-     * Check if a VoxelShape represents a full block (1x1x1)
-     */
-    private boolean isFullBlock(VoxelShape shape) {
-        return shape.min(Direction.Axis.X) <= 0.01 && shape.max(Direction.Axis.X) >= 0.99 &&
-               shape.min(Direction.Axis.Y) <= 0.01 && shape.max(Direction.Axis.Y) >= 0.99 &&
-               shape.min(Direction.Axis.Z) <= 0.01 && shape.max(Direction.Axis.Z) >= 0.99;
     }
     
     @Override

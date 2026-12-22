@@ -24,19 +24,20 @@ public class EntropicSmithingTemplateItem extends SmithingTemplateItem {
         super(APPLIES_TO, INGREDIENTS, UPGRADE, BASE_SLOT, ADDITIONS_SLOT, ICONS, MATERIAL_ICONS);
     }
 
+    // 1.21.1 vanilla sprite ids: armor uses "item/empty_armor_slot_*", tools use "item/empty_slot_*".
     private static final List<ResourceLocation> ICONS = List.of(
-            ResourceLocation.withDefaultNamespace("container/slot/helmet"),
-            ResourceLocation.withDefaultNamespace("container/slot/sword"),
-            ResourceLocation.withDefaultNamespace("container/slot/chestplate"),
-            ResourceLocation.withDefaultNamespace("container/slot/pickaxe"),
-            ResourceLocation.withDefaultNamespace("container/slot/leggings"),
-            ResourceLocation.withDefaultNamespace("container/slot/axe"),
-            ResourceLocation.withDefaultNamespace("container/slot/boots"),
-            ResourceLocation.withDefaultNamespace("container/slot/hoe"),
-            ResourceLocation.withDefaultNamespace("container/slot/shovel"));
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_helmet"),
+            ResourceLocation.withDefaultNamespace("item/empty_slot_sword"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate"),
+            ResourceLocation.withDefaultNamespace("item/empty_slot_pickaxe"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_leggings"),
+            ResourceLocation.withDefaultNamespace("item/empty_slot_axe"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots"),
+            ResourceLocation.withDefaultNamespace("item/empty_slot_hoe"),
+            ResourceLocation.withDefaultNamespace("item/empty_slot_shovel"));
 
     private static final List<ResourceLocation> MATERIAL_ICONS = List.of(
-            ResourceLocation.withDefaultNamespace("container/slot/emerald"));
+            ResourceLocation.withDefaultNamespace("item/empty_slot_emerald"));
 
     public static Item.Properties defaultProperties() {
         return EntropicGear.baseProperties().stacksTo(64);

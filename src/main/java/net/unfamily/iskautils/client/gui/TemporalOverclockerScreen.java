@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -862,13 +863,11 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
             int percentage = accelerationFactor * 100;
             boolean entropic = accelerationFactor > Config.temporalOverclockerAccelerationFactorMax;
             boolean depowered = entropic && this.menu.isAccelerationDepowered();
-            ChatFormatting valueColor = entropic
-                    ? (depowered ? ChatFormatting.GRAY : ChatFormatting.DARK_PURPLE)
-                    : null;
-            MutableComponent value = Component.literal(String.valueOf(percentage));
-            if (valueColor != null) {
-                value = value.withStyle(valueColor);
-            }
+            // Depowered: dark gray (readable on the light GUI); entropic: purple; base factor: default color.
+            Style valueStyle = entropic
+                    ? (depowered ? Style.EMPTY.withColor(0x666666) : Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE))
+                    : Style.EMPTY;
+            MutableComponent value = Component.literal(String.valueOf(percentage)).withStyle(valueStyle);
             Component label = Component.translatable("gui.iska_utils.temporal_overclocker.overclock.title")
                     .append(Component.literal(": "))
                     .append(value)
