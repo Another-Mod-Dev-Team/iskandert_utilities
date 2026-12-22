@@ -1,3 +1,7 @@
 {
-  "variants": {}
+  "variants": {
+    "": {
+      "model": "iska_utils:block/pattern_crafter"
+    }
+  }
 }

@@ -1,3 +1,10 @@
 {
-  "variants": {}
+  "variants": {
+    "powered=false": {
+      "model": "iska_utils:block/rubber_pressure_plate"
+    },
+    "powered=true": {
+      "model": "iska_utils:block/rubber_pressure_plate_down"
+    }
+  }
 }
