@@ -1826,8 +1826,8 @@ public class DeepDrawerExtractorScreen extends AbstractContainerScreen<DeepDrawe
             this.renderTooltip(guiGraphics, mouseX, mouseY);
             renderSettingsCopierSlotTooltip(guiGraphics, mouseX, mouseY);
             if (redstoneModeButton != null && redstoneModeButton.isHovered()) {
-                guiGraphics.renderTooltip(this.font,
-                        MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true), mouseX, mouseY);
+                guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
             }
         }
     }

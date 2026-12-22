@@ -129,14 +129,14 @@ public class StructureSaverMachineScreen extends AbstractContainerScreen<Structu
         nameEditBox = new EditBox(this.font, this.leftPos + ENTRIES_START_X, this.topPos + NAME_EDIT_BOX_Y, 
                                  ENTRY_WIDTH, 20, Component.translatable("gui.iska_utils.structure_name"));
         nameEditBox.setMaxLength(64);
-        nameEditBox.setHint(Component.translatable("gui.iska_utils.structure_saver.name_hint")); // Hint that clears on click
+        nameEditBox.setHint(MachineGuiButtons.hintComponent(Component.translatable("gui.iska_utils.structure_saver.name_hint"))); // Hint that clears on click
         addRenderableWidget(nameEditBox);
         
         // EditBox for ID - length as entry
         idEditBox = new EditBox(this.font, this.leftPos + ENTRIES_START_X, this.topPos + ID_EDIT_BOX_Y, 
                                ENTRY_WIDTH, 20, Component.translatable("gui.iska_utils.structure_id"));
         idEditBox.setMaxLength(64);
-        idEditBox.setHint(Component.translatable("gui.iska_utils.structure_saver.id_hint")); // Hint that clears on click
+        idEditBox.setHint(MachineGuiButtons.hintComponent(Component.translatable("gui.iska_utils.structure_saver.id_hint"))); // Hint that clears on click
         addRenderableWidget(idEditBox);
         
         // Save/Update button - height 20px like before

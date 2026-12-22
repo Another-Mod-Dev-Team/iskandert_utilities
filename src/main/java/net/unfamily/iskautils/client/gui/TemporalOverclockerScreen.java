@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -70,8 +71,9 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
     private ItemIconButton redstoneModeButton;
     private ItemIconButton persistentModeButton;
 
-    // Acceleration factor button (vanilla button)
-    private Button accelerationButton;
+    // Acceleration factor buttons (vanilla buttons, -/+ pair)
+    private Button accelerationMinusButton;
+    private Button accelerationPlusButton;
     private Button previewButton;
     private boolean showingArea;
     
@@ -117,31 +119,43 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
                            .build();
         addRenderableWidget(closeButton);
         
-        // Acceleration button position (below entries, centered; Y shared with machine slots)
+        // Acceleration row: [-] "X%" [+] across the full entry width (140px)
         int accelerationButtonY = TemporalOverclockerMenu.ACCELERATION_BUTTON_Y;
-        int accelerationButtonWidth = TemporalOverclockerMenu.ACCELERATION_BUTTON_WIDTH;
         int accelerationButtonHeight = TemporalOverclockerMenu.ACCELERATION_BUTTON_HEIGHT;
-        int accelerationButtonX = ENTRIES_START_X + (ENTRY_WIDTH - accelerationButtonWidth) / 2;
-        
-        // Create vanilla button with text
-        this.accelerationButton = Button.builder(
-            Component.literal(""), // Text will be updated in containerTick
+        int accelerationBtnW = 14;
+        int rowStartX = ENTRIES_START_X;
+        int rowEndX = ENTRIES_START_X + ENTRY_WIDTH;
+
+        this.accelerationMinusButton = Button.builder(
+            Component.literal("-"),
             button -> {
-                // Left click handler (increase) - handled in mouseClicked
+                // Click handling in mouseClicked (modifiers + right/middle click)
             }
         ).bounds(
-            this.leftPos + accelerationButtonX,
+            this.leftPos + rowStartX,
             this.topPos + accelerationButtonY,
-            accelerationButtonWidth,
+            accelerationBtnW,
             accelerationButtonHeight
         ).build();
-        
-        this.addRenderableWidget(this.accelerationButton);
+        this.addRenderableWidget(this.accelerationMinusButton);
+
+        this.accelerationPlusButton = Button.builder(
+            Component.literal("+"),
+            button -> {
+                // Click handling in mouseClicked (modifiers + right/middle click)
+            }
+        ).bounds(
+            this.leftPos + rowEndX - accelerationBtnW,
+            this.topPos + accelerationButtonY,
+            accelerationBtnW,
+            accelerationButtonHeight
+        ).build();
+        this.addRenderableWidget(this.accelerationPlusButton);
 
         showingArea = menu.isShowAreaEnabled();
         this.previewButton = Button.builder(previewAreaLabel(), b -> toggleAreaPreview())
                 .bounds(
-                        this.leftPos + accelerationButtonX + TemporalOverclockerMenu.PREVIEW_BUTTON_X_OFFSET,
+                        this.leftPos + TemporalOverclockerMenu.PREVIEW_BUTTON_X,
                         this.topPos + TemporalOverclockerMenu.PREVIEW_BUTTON_Y,
                         TemporalOverclockerMenu.PREVIEW_BUTTON_WIDTH,
                         TemporalOverclockerMenu.PREVIEW_BUTTON_HEIGHT)
@@ -205,19 +219,7 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
         }
         updateScrollArrowState();
         
-        // Aggiorna il testo del pulsante accelerazione
-        if (this.accelerationButton != null) {
-            int accelerationFactor = this.menu.getAccelerationFactor();
-            int percentage = accelerationFactor * 100;
-            boolean entropic = accelerationFactor > Config.temporalOverclockerAccelerationFactorMax;
-            boolean depowered = entropic && this.menu.isAccelerationDepowered();
-            ChatFormatting valueColor = entropic
-                    ? (depowered ? ChatFormatting.GRAY : ChatFormatting.DARK_PURPLE)
-                    : ChatFormatting.WHITE;
-            this.accelerationButton.setMessage(Component.literal("Overclock: ")
-                    .append(Component.literal(String.valueOf(percentage)).withStyle(valueColor))
-                    .append(Component.literal("%")));
-        }
+        // Overclock label color is computed per-frame in renderLabels (no cached button text).
 
         boolean nowShowing = menu.isShowAreaEnabled();
         if (nowShowing != showingArea) {
@@ -533,42 +535,63 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
     
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Handle acceleration button click FIRST (for all button types and modifiers)
-        if (this.accelerationButton != null && this.accelerationButton.isMouseOver(mouseX, mouseY)) {
+        // Handle acceleration buttons FIRST (for all button types and modifiers)
+        boolean onMinus = this.accelerationMinusButton != null && this.accelerationMinusButton.isMouseOver(mouseX, mouseY);
+        boolean onPlus = this.accelerationPlusButton != null && this.accelerationPlusButton.isMouseOver(mouseX, mouseY);
+        if (onMinus || onPlus) {
             boolean shift = hasShiftDown();
             boolean ctrl = hasControlDown();
             boolean alt = hasAltDown();
-            
+
             if (button == 2) {
-                // Middle click: set to default
+                // Middle click on either button: reset to default
                 onAccelerationSetDefault();
                 return true;
-            } else if (button == 0) {
-                // Left click
-                if (shift) {
-                    // Shift + left: set to max
-                    onAccelerationSetMax();
-                } else if (ctrl || alt) {
-                    // Ctrl/Alt + left: increase by 5
-                    onAccelerationIncreaseBy5();
-                } else {
-                    // Normal left: increase by 1
-                    onAccelerationIncrease();
+            }
+            if (onPlus) {
+                // "+" increases; Shift = max, Ctrl/Alt = +5, plain = +1
+                if (button == 0) {
+                    if (shift) {
+                        onAccelerationSetMax();
+                    } else if (ctrl || alt) {
+                        onAccelerationIncreaseBy5();
+                    } else {
+                        onAccelerationIncrease();
+                    }
+                    return true;
+                } else if (button == 1) {
+                    // Right click on "+": mirror = decrease
+                    if (shift) {
+                        onAccelerationSetMin();
+                    } else if (ctrl || alt) {
+                        onAccelerationDecreaseBy5();
+                    } else {
+                        onAccelerationDecrease();
+                    }
+                    return true;
                 }
-                return true;
-            } else if (button == 1) {
-                // Right click
-                if (shift) {
-                    // Shift + right: set to min
-                    onAccelerationSetMin();
-                } else if (ctrl || alt) {
-                    // Ctrl/Alt + right: decrease by 5
-                    onAccelerationDecreaseBy5();
-                } else {
-                    // Normal right: decrease by 1
-                    onAccelerationDecrease();
+            } else {
+                // "-" decreases; Shift = min, Ctrl/Alt = -5, plain = -1
+                if (button == 0) {
+                    if (shift) {
+                        onAccelerationSetMin();
+                    } else if (ctrl || alt) {
+                        onAccelerationDecreaseBy5();
+                    } else {
+                        onAccelerationDecrease();
+                    }
+                    return true;
+                } else if (button == 1) {
+                    // Right click on "-": mirror = increase
+                    if (shift) {
+                        onAccelerationSetMax();
+                    } else if (ctrl || alt) {
+                        onAccelerationIncreaseBy5();
+                    } else {
+                        onAccelerationIncrease();
+                    }
+                    return true;
                 }
-                return true;
             }
         }
         
@@ -832,6 +855,32 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
         int titleX = (this.imageWidth - this.font.width(title)) / 2;
         guiGraphics.drawString(this.font, title, titleX, 6, 0x404040, false);
 
+        // "Overclock: X%" label centered between the - and + buttons.
+        // Only the numeric value is colored when entropic; prefix and "%" keep the base color.
+        if (this.accelerationMinusButton != null) {
+            int accelerationFactor = this.menu.getAccelerationFactor();
+            int percentage = accelerationFactor * 100;
+            boolean entropic = accelerationFactor > Config.temporalOverclockerAccelerationFactorMax;
+            boolean depowered = entropic && this.menu.isAccelerationDepowered();
+            ChatFormatting valueColor = entropic
+                    ? (depowered ? ChatFormatting.GRAY : ChatFormatting.DARK_PURPLE)
+                    : null;
+            MutableComponent value = Component.literal(String.valueOf(percentage));
+            if (valueColor != null) {
+                value = value.withStyle(valueColor);
+            }
+            Component label = Component.translatable("gui.iska_utils.temporal_overclocker.overclock.title")
+                    .append(Component.literal(": "))
+                    .append(value)
+                    .append(Component.literal("%"));
+            int rowY = TemporalOverclockerMenu.ACCELERATION_BUTTON_Y;
+            int rowH = TemporalOverclockerMenu.ACCELERATION_BUTTON_HEIGHT;
+            int labelX = ENTRIES_START_X + 14
+                    + (ENTRY_WIDTH - 2 * 14 - this.font.width(label)) / 2;
+            int labelY = rowY + (rowH - this.font.lineHeight) / 2 + 1;
+            guiGraphics.drawString(this.font, label, labelX, labelY, 0x404040, false);
+        }
+
         int max = menu.getMaxStoredEntropy();
         if (max > 0) {
             int pct = (int) Math.floor(100.0 * menu.getStoredEntropy() / max);
@@ -860,30 +909,55 @@ public class TemporalOverclockerScreen extends AbstractContainerScreen<TemporalO
     private void renderButtonTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (persistentModeButton.isHovered()) {
             boolean isPersistent = menu.isPersistentMode();
-            java.util.List<Component> tooltipLines = new java.util.ArrayList<>();
-            tooltipLines.add(isPersistent
-                    ? Component.translatable("gui.iska_utils.temporal_overclocker.persistent.on")
-                    : Component.translatable("gui.iska_utils.temporal_overclocker.persistent.off"));
-            tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.persistent.description"));
-            guiGraphics.renderComponentTooltip(this.font, tooltipLines, mouseX, mouseY);
+            java.util.List<Component> lines = java.util.List.of(
+                    Component.translatable("gui.iska_utils.temporal_overclocker.persistent.title")
+                            .withStyle(ChatFormatting.WHITE),
+                    Component.translatable(isPersistent
+                            ? "gui.iska_utils.temporal_overclocker.persistent.on"
+                            : "gui.iska_utils.temporal_overclocker.persistent.off")
+                            .withStyle(ChatFormatting.YELLOW),
+                    Component.translatable("gui.iska_utils.temporal_overclocker.persistent.description")
+                            .withStyle(ChatFormatting.GRAY));
+            MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY, lines);
         } else if (redstoneModeButton.isHovered()) {
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false), mouseX, mouseY);
+            MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY,
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), false));
         }
     }
 
     private void renderAccelerationTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        if (this.accelerationButton != null && this.accelerationButton.isMouseOver(mouseX, mouseY)) {
-            java.util.List<Component> tooltipLines = new java.util.ArrayList<>();
-            tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line1")
-                    .withStyle(ChatFormatting.GRAY));
-            tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line2")
-                    .withStyle(ChatFormatting.GRAY));
-            int defaultValue = net.unfamily.iskautils.Config.temporalOverclockerAccelerationFactor;
-            tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line3", defaultValue)
-                    .withStyle(ChatFormatting.GRAY));
-            guiGraphics.renderComponentTooltip(this.font, tooltipLines, mouseX, mouseY);
+        boolean onMinus = this.accelerationMinusButton != null && this.accelerationMinusButton.isMouseOver(mouseX, mouseY);
+        boolean onPlus = this.accelerationPlusButton != null && this.accelerationPlusButton.isMouseOver(mouseX, mouseY);
+        if (onMinus || onPlus) {
+            MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY, accelerationTooltipLines());
         }
+    }
+
+    /** AI-style acceleration tooltip: title, state line, modifier hints (no percentage line). */
+    private java.util.List<Component> accelerationTooltipLines() {
+        int accelerationFactor = this.menu.getAccelerationFactor();
+        boolean entropic = accelerationFactor > Config.temporalOverclockerAccelerationFactorMax;
+        boolean depowered = entropic && this.menu.isAccelerationDepowered();
+
+        java.util.List<Component> tooltipLines = new java.util.ArrayList<>();
+        tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.overclock.title")
+                .withStyle(ChatFormatting.WHITE));
+        if (entropic) {
+            tooltipLines.add(Component.translatable(
+                    depowered
+                            ? "gui.iska_utils.temporal_overclocker.overclock.depowered"
+                            : "gui.iska_utils.temporal_overclocker.overclock.extended",
+                    Config.temporalOverclockerAccelerationFactorMax * 100)
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line1")
+                .withStyle(ChatFormatting.GRAY));
+        tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line2")
+                .withStyle(ChatFormatting.GRAY));
+        int defaultValue = Config.temporalOverclockerAccelerationFactor;
+        tooltipLines.add(Component.translatable("gui.iska_utils.temporal_overclocker.acceleration_tooltip.line3", defaultValue)
+                .withStyle(ChatFormatting.GRAY));
+        return tooltipLines;
     }
     
     @Override

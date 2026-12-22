@@ -159,9 +159,8 @@ public class EntropicSpawnerScreen extends AbstractContainerScreen<EntropicSpawn
 
     private void renderButtonTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         if (redstoneModeButton.isHovered()) {
-            graphics.renderTooltip(font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true),
-                    mouseX, mouseY);
+            graphics.renderComponentTooltip(font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
         }
     }
 

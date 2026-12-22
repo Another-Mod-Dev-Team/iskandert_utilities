@@ -452,8 +452,8 @@ public class StructurePlacerMachineScreen extends AbstractContainerScreen<Struct
         renderEnergyTooltip(guiGraphics, mouseX, mouseY);
         
         if (redstoneModeButton.isHovered()) {
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true), mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
         }
 
         // Render item tooltips

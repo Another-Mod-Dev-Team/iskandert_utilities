@@ -36,6 +36,7 @@ import net.unfamily.iskautils.item.ModItems;
 import net.unfamily.iskautils.util.CollectingCrateAreaLogic;
 import net.unfamily.iskautils.util.CollectingCrateMode;
 import net.unfamily.iskautils.util.ExperienceFluidMath;
+import net.unfamily.iskautils.util.ModLogger;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -79,6 +80,9 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
     private int sizeHeight = 4;
     private int sizeDepth = 4;
     private boolean previewEnabled = false;
+
+    /** Debug logger for fluid container interactions (gated by dev logging config). */
+    private static final ModLogger CRATE_LOGGER = ModLogger.of(CollectingCrateBlockEntity.class);
 
     private final ItemStackHandler storageHandler;
     private final ItemStackHandler moduleHandler;
@@ -146,14 +150,39 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
         }
         FluidStack inItem = itemHandler.getFluidInTank(0);
         if (!inItem.isEmpty()) {
-            if (fluidHandler.fill(inItem.copy(), IFluidHandler.FluidAction.SIMULATE) > 0) {
-                int filled = fluidHandler.fill(inItem.copy(), IFluidHandler.FluidAction.EXECUTE);
+            boolean dbg = Config.collectingCrateDebugLogging;
+            if (dbg) {
+                CRATE_LOGGER.unwrap().info("[CollectingCrate] item fluid={} amount={} tagOk={} canAccept={} bufferSpace={}",
+                        inItem.getFluid().builtInRegistryHolder().key().location(),
+                        inItem.getAmount(),
+                        inItem.getFluid().is(EXPERIENCE_FLUID_TAG),
+                        canAcceptInsertionBufferFill(),
+                        insertionBufferTank.getSpace());
+            }
+            int accepted = fluidHandler.fill(inItem.copy(), IFluidHandler.FluidAction.SIMULATE);
+            if (accepted > 0) {
+                FluidStack toTransfer = inItem.copy();
+                toTransfer.setAmount(accepted);
+                int filled = fluidHandler.fill(toTransfer, IFluidHandler.FluidAction.EXECUTE);
                 if (filled > 0) {
-                    itemHandler.drain(filled, IFluidHandler.FluidAction.EXECUTE);
+                    // Drain exactly what was transferred; if the container cannot drain
+                    // partially (e.g. buckets need >= 1000), abort without duplication.
+                    FluidStack drained = itemHandler.drain(filled, IFluidHandler.FluidAction.EXECUTE);
+                    if (drained.isEmpty() || drained.getAmount() < filled) {
+                        if (dbg) {
+                            CRATE_LOGGER.unwrap().info("[CollectingCrate] partial transfer rejected: filled={} drained={} (no item loss)",
+                                    filled, drained.isEmpty() ? 0 : drained.getAmount());
+                        }
+                        // Roll back: remove what we just added to avoid duplication.
+                        fluidHandler.drain(filled, IFluidHandler.FluidAction.EXECUTE);
+                        return false;
+                    }
                     inItem.getFluid().getPickupSound().ifPresent(player::playSound);
                     setChanged();
                     return true;
                 }
+            } else if (dbg) {
+                CRATE_LOGGER.unwrap().info("[CollectingCrate] fill simulated 0 (tank invalid or full)");
             }
             return false;
         }
@@ -755,7 +784,10 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
             if (!canAcceptInsertionBufferFill()) {
                 return false;
             }
-            return stack.getFluid().is(EXPERIENCE_FLUID_TAG);
+            // Accept own experience fluid explicitly (tag lookup can fail in edge cases),
+            // plus any fluid in the c:experience tag (other mods' XP fluids).
+            return stack.getFluid() == ModFluids.CONDENSED_KNOWLEDGE_SOURCE.get()
+                    || stack.getFluid().is(EXPERIENCE_FLUID_TAG);
         }
 
         @Override

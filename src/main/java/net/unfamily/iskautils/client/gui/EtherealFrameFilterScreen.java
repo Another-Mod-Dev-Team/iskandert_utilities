@@ -149,7 +149,7 @@ public class EtherealFrameFilterScreen extends AbstractContainerScreen<EtherealF
                 Component.translatable("gui.iska_utils.ethereal_frame.search"));
         searchBox.setMaxLength(256);
         searchBox.setBordered(true);
-        searchBox.setHint(Component.translatable("gui.iska_utils.ethereal_frame.search_hint"));
+        searchBox.setHint(MachineGuiButtons.hintComponent(Component.translatable("gui.iska_utils.ethereal_frame.search_hint")));
         searchBox.setResponder(s -> applySearch());
         addRenderableWidget(searchBox);
         loadEntityTypeIds();

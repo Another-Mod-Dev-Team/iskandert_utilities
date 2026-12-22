@@ -2049,6 +2049,10 @@ public class Config
             .comment("If true, logs aggressive Pattern Crafter timing (serverTick / attemptCraft phases). Off by default.")
             .define("002_enable_pattern_crafter_perf_logging", false);
 
+    private static final ModConfigSpec.BooleanValue ENABLE_COLLECTING_CRATE_DEBUG_LOGGING = BUILDER
+            .comment("If true, logs Collecting Crate fluid container interactions (fluid id, tag check, accepted amounts). Off by default.")
+            .define("003_enable_collecting_crate_debug_logging", false);
+
     static {
         BUILDER.pop(); // End of logging (nested under dev)
         BUILDER.pop(); // End of dev category
@@ -2340,6 +2344,7 @@ public class Config
     public static boolean enableJeiIntegration = true;
     public static boolean enableRecipeViewerTransfer = true;
     public static boolean patternCrafterPerfLoggingEnabled = false;
+    public static boolean collectingCrateDebugLogging = false;
     public static int blazingAltarMaxChunkRadius;
     public static int blazingAltarTickInterval;
     public static int blazingAltarPlacementsPerTick;
@@ -2712,6 +2717,7 @@ public class Config
         enableJeiIntegration = ENABLE_JEI_INTEGRATION.get();
         enableRecipeViewerTransfer = ENABLE_RECIPE_VIEWER_TRANSFER.get();
         patternCrafterPerfLoggingEnabled = ENABLE_PATTERN_CRAFTER_PERF_LOGGING.get();
+        collectingCrateDebugLogging = ENABLE_COLLECTING_CRATE_DEBUG_LOGGING.get();
 
         blazingAltarMaxChunkRadius = BLAZING_ALTAR_MAX_CHUNK_RADIUS.get();
         blazingAltarTickInterval = BLAZING_ALTAR_TICK_INTERVAL.get();

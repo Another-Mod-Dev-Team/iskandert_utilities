@@ -251,8 +251,8 @@ public class SmartTimerScreen extends AbstractContainerScreen<SmartTimerMenu> {
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         
         if (redstoneModeButton.isHovered()) {
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false), mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false)), mouseX, mouseY);
         }
     }
 

@@ -1673,10 +1673,7 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
      * After ingredients are consumed (simulated): merge craft result into input; return what could not fit (simulate=true).
      */
     private ItemStack simulateOverflowAfterVirtualCraft(ItemStack result, int[] reservedSlotForCell) {
-        ItemStackHandler sim = new ItemStackHandler(inputHandler.getSlots());
-        for (int i = 0; i < inputHandler.getSlots(); i++) {
-            sim.setStackInSlot(i, inputHandler.getStackInSlot(i).copy());
-        }
+        ItemStackHandler sim = createFilterAwareSim(inputHandler, markInputFilters);
         for (int cell = 0; cell < PatternData.GRID_SIZE; cell++) {
             int s = reservedSlotForCell[cell];
             if (s >= 0) {
@@ -1695,16 +1692,40 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
      * Simulate consuming ingredients, routing primary result, and inserting all remainders.
      * If anything would overflow, crafting must not happen (no drop fallback).
      */
+    /**
+     * Creates a simulation handler that mirrors the real handler's slot count and
+     * slot-dedication filter checks (mark input / mark output), so simulated insertions
+     * match exactly what the real handlers would accept (prevents item loss on craft).
+     */
+    private ItemStackHandler createFilterAwareSim(ItemStackHandler real, List<ItemStack> filters) {
+        ItemStackHandler sim = new ItemStackHandler(real.getSlots()) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                if (slot >= 0 && slot < filters.size()) {
+                    ItemStack filter = filters.get(slot);
+                    if (!filter.isEmpty() && !sameItemType(stack, filter)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        };
+        for (int i = 0; i < real.getSlots(); i++) {
+            sim.setStackInSlot(i, real.getStackInSlot(i).copy());
+        }
+        return sim;
+    }
+
+    /**
+     * Simulate consuming ingredients, routing primary result, and inserting all remainders.
+     * If anything would overflow, crafting must not happen (no drop fallback).
+     */
     private boolean canAcceptAfterVirtualCraft(ItemStack result, int[] reservedSlotForCell, List<ItemStack> remainders,
                                                int resultMode, int ingredientMode) {
-        ItemStackHandler inputSim = new ItemStackHandler(inputHandler.getSlots());
-        ItemStackHandler outputSim = new ItemStackHandler(outputHandler.getSlots());
-        for (int i = 0; i < inputHandler.getSlots(); i++) {
-            inputSim.setStackInSlot(i, inputHandler.getStackInSlot(i).copy());
-        }
-        for (int i = 0; i < outputHandler.getSlots(); i++) {
-            outputSim.setStackInSlot(i, outputHandler.getStackInSlot(i).copy());
-        }
+        // Filter-aware simulators mirror the real handlers' isItemValid checks,
+        // so the simulation never accepts an insertion the real handlers would reject.
+        ItemStackHandler inputSim = createFilterAwareSim(inputHandler, markInputFilters);
+        ItemStackHandler outputSim = createFilterAwareSim(outputHandler, markOutputFilters);
 
         // Consume ingredients
         for (int cell = 0; cell < PatternData.GRID_SIZE; cell++) {
@@ -1716,19 +1737,36 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
 
         // Route primary result
         ItemStack rest = result.copy();
-        if (resultMode == 2 || (resultMode == 3 && isExplicitActiveVariableInput(result))) {
+        if (resultMode == 2) {
+            // Keep: the result must fit ENTIRELY in input slots; no output fallback.
+            // If inputs have no room, crafting must wait (return false).
             for (int i = 0; i < inputSim.getSlots(); i++) {
                 rest = inputSim.insertItem(i, rest, true);
                 if (rest.isEmpty()) break;
             }
-        }
-        if (!rest.isEmpty()) {
+            if (!rest.isEmpty()) return false;
+        } else if (resultMode == 3) {
+            // Smart: input slots first (like Keep); any excess that does not fit
+            // in inputs overflows to output slots.
+            for (int i = 0; i < inputSim.getSlots(); i++) {
+                rest = inputSim.insertItem(i, rest, true);
+                if (rest.isEmpty()) break;
+            }
+            if (!rest.isEmpty()) {
+                for (int i = 0; i < outputSim.getSlots(); i++) {
+                    rest = outputSim.insertItem(i, rest, true);
+                    if (rest.isEmpty()) break;
+                }
+            }
+            if (!rest.isEmpty()) return false;
+        } else {
+            // Eject (1): output slots only.
             for (int i = 0; i < outputSim.getSlots(); i++) {
                 rest = outputSim.insertItem(i, rest, true);
                 if (rest.isEmpty()) break;
             }
+            if (!rest.isEmpty()) return false;
         }
-        if (!rest.isEmpty()) return false;
 
         // Route remainders
         for (ItemStack remainderStack : remainders) {
@@ -1757,31 +1795,13 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
     }
 
     /**
-     * True when an active variable (letter assigned + non-empty filter) matches the stack.
-     * Empty / letter-0 variables do not count.
-     */
-    private boolean isExplicitActiveVariableInput(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return false;
-        var registries = level != null ? level.registryAccess() : null;
-        for (int i = 0; i < getEffectiveKeyInputCount(); i++) {
-            if (filterLetters[i] <= PatternData.EMPTY) continue;
-            String filter = inputFilterStrings[i];
-            if (filter == null || filter.isEmpty()) continue;
-            if (DeepDrawerItemFilter.matchesFilterEntry(stack, filter, registries)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * Routes primary craft output:
-     * mode 1 = output only;
-     * mode 2 Keep = input first then overflow to output;
-     * mode 3 Smart = input first only if an active variable matches, otherwise output only.
+     * mode 1 Eject = output only;
+     * mode 2 Keep = input slots ONLY (no output fallback; blocked upstream if it does not fit);
+     * mode 3 Smart = input slots first; excess (or full inputs) overflows to output slots.
      */
     private void routeCraftResult(ItemStack result, int resultMode) {
-        if (resultMode == 1 || (resultMode == 3 && !isExplicitActiveVariableInput(result))) {
+        if (resultMode == 1) {
             insertIntoOutput(result);
             return;
         }
@@ -1790,7 +1810,12 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
             rest = inputHandler.insertItem(i, rest, false);
             if (rest.isEmpty()) return;
         }
-        insertIntoOutput(rest);
+        // Keep (2): crafting was gated by canAcceptAfterVirtualCraft, so inputs always fit.
+        // If somehow there is a rest here, do NOT silently eject — drop nothing; log via idle state.
+        // Smart (3): excess goes to outputs.
+        if (resultMode == 3) {
+            insertIntoOutput(rest);
+        }
     }
 
     /**

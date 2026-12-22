@@ -435,13 +435,12 @@ public class CollectingCrateScreen extends AbstractContainerScreen<CollectingCra
                     Component.translatable("gui.iska_utils.collecting_crate.deposit_xp"), mouseX, mouseY);
         } else if (modeButton.isHovered()) {
             CollectingCrateMode mode = CollectingCrateMode.fromId(menu.getCollectMode());
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.withCycleHint(Component.translatable(
-                            "gui.iska_utils.collecting_crate.mode." + mode.name().toLowerCase())),
-                    mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.withCycleHint(Component.translatable(
+                            "gui.iska_utils.collecting_crate.mode." + mode.name().toLowerCase()))), mouseX, mouseY);
         } else if (redstoneButton.isHovered()) {
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false), mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false)), mouseX, mouseY);
         }
     }
 

@@ -143,8 +143,8 @@ public class AncientTableScreen extends AbstractContainerScreen<AncientTableMenu
         renderFuelGhostItem(graphics);
         this.renderTooltip(graphics, mouseX, mouseY);
         if (redstoneModeButton.isHovered()) {
-            graphics.renderTooltip(font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true), mouseX, mouseY);
+            graphics.renderComponentTooltip(font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
         }
     }
 

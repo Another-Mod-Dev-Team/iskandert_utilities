@@ -151,7 +151,7 @@ public final class AutoShopItemPickerOverlay {
                 Component.empty());
         searchBox.setMaxLength(256);
         searchBox.setBordered(true);
-        searchBox.setHint(Component.translatable("gui.iska_utils.shop.search.placeholder"));
+        searchBox.setHint(MachineGuiButtons.hintComponent(Component.translatable("gui.iska_utils.shop.search.placeholder")));
         searchBox.setResponder(text -> searchDebounceTicks = SEARCH_DEBOUNCE_TICKS);
         screen.addPickerWidget(searchBox);
 

@@ -595,8 +595,8 @@ public class FanScreen extends AbstractContainerScreen<FanMenu> {
     private void renderButtonTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         // Redstone mode button tooltip
         if (redstoneModeButton.isHovered()) {
-            guiGraphics.renderTooltip(this.font,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false), mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font,
+MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false)), mouseX, mouseY);
         } else if (pushPullButton.isHovered()) {
             boolean isPull = menu.isPull();
             guiGraphics.renderTooltip(this.font,
