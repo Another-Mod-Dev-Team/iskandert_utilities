@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,waterlogged=true": {
       "model": "iska_utils:block/the_deception"
     },
-    "facing=east": {
+    "facing=north,waterlogged=false": {
+      "model": "iska_utils:block/the_deception"
+    },
+    "facing=east,waterlogged=true": {
       "model": "iska_utils:block/the_deception",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,waterlogged=false": {
+      "model": "iska_utils:block/the_deception",
+      "y": 90
+    },
+    "facing=south,waterlogged=true": {
       "model": "iska_utils:block/the_deception",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,waterlogged=false": {
+      "model": "iska_utils:block/the_deception",
+      "y": 180
+    },
+    "facing=west,waterlogged=true": {
+      "model": "iska_utils:block/the_deception",
+      "y": 270
+    },
+    "facing=west,waterlogged=false": {
       "model": "iska_utils:block/the_deception",
       "y": 270
     }

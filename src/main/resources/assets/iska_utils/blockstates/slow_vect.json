@@ -1,12 +1,64 @@
 {
   "variants": {
-    "vertical=false,facing=north": { "model": "iska_utils:block/slow_vect" },
-    "vertical=false,facing=east": { "model": "iska_utils:block/slow_vect", "y": 90 },
-    "vertical=false,facing=south": { "model": "iska_utils:block/slow_vect", "y": 180 },
-    "vertical=false,facing=west": { "model": "iska_utils:block/slow_vect", "y": 270 },
-    "vertical=true,facing=north": { "model": "iska_utils:block/slow_vect_vertical" },
-    "vertical=true,facing=east": { "model": "iska_utils:block/slow_vect_vertical", "y": 90 },
-    "vertical=true,facing=south": { "model": "iska_utils:block/slow_vect_vertical", "y": 180 },
-    "vertical=true,facing=west": { "model": "iska_utils:block/slow_vect_vertical", "y": 270 }
+    "vertical=false,facing=north,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect"
+    },
+    "vertical=false,facing=north,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect"
+    },
+    "vertical=false,facing=east,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 90
+    },
+    "vertical=false,facing=east,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 90
+    },
+    "vertical=false,facing=south,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 180
+    },
+    "vertical=false,facing=south,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 180
+    },
+    "vertical=false,facing=west,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 270
+    },
+    "vertical=false,facing=west,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect",
+      "y": 270
+    },
+    "vertical=true,facing=north,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect_vertical"
+    },
+    "vertical=true,facing=north,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect_vertical"
+    },
+    "vertical=true,facing=east,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 90
+    },
+    "vertical=true,facing=east,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 90
+    },
+    "vertical=true,facing=south,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 180
+    },
+    "vertical=true,facing=south,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 180
+    },
+    "vertical=true,facing=west,waterlogged=true": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 270
+    },
+    "vertical=true,facing=west,waterlogged=false": {
+      "model": "iska_utils:block/slow_vect_vertical",
+      "y": 270
+    }
   }
-} 
+}

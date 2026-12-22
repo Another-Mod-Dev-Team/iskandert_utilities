@@ -15,7 +15,7 @@ categories:
 
 ## What it does
 
-An artifact for mining in harsh conditions. While worn in **Curios**, it removes most of the **mining speed penalty** when you are **in water** or **not standing on solid ground**.
+An artifact for mining in harsh conditions. While worn in **Curios**, it removes the **mining speed penalty** when you're **in the water** or **flying** (not standing on solid ground).
 
 ## How to obtain
 

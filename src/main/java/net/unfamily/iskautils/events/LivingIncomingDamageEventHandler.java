@@ -40,6 +40,12 @@ public class LivingIncomingDamageEventHandler {
             return;
         }
 
+        // Regal Cushion runs first: negates the hit if charged, and always restarts its
+        // recharge on any damage taken (even damage later negated by another mechanic).
+        if (player instanceof ServerPlayer serverPlayer) {
+            RegalCushionEffects.tryActivate(event, serverPlayer);
+        }
+
         if (player instanceof ServerPlayer serverPlayer
                 && LastingCandyEffects.cancelIfInvulnerable(event, serverPlayer)) {
             clearStagesAfterDamage(player);

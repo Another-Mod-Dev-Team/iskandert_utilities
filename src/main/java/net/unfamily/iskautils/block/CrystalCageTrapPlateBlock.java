@@ -77,10 +77,11 @@ public class CrystalCageTrapPlateBlock extends VectorBlock {
         // Drop cage at the plate center
         net.minecraft.world.level.block.Block.popResource(level, pos, cage);
 
-        // Revert to plain Plate Base, keeping facing & vertical state
+        // Revert to plain Plate Base, keeping facing, vertical and waterlogged state
         BlockState baseState = ModBlocks.PLATE_BASE_BLOCK.get().defaultBlockState()
                 .setValue(FACING,   state.getValue(FACING))
-                .setValue(VERTICAL, state.getValue(VERTICAL));
+                .setValue(VERTICAL, state.getValue(VERTICAL))
+                .setValue(WATERLOGGED, state.getValue(WATERLOGGED));
         level.setBlock(pos, baseState, 3);
     }
 

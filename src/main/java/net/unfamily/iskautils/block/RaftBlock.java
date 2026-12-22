@@ -14,10 +14,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -28,11 +32,12 @@ import net.minecraft.util.RandomSource;
 /**
  * Raft Block - A thin block that can float in air and be placed on walls
  */
-public class RaftBlock extends HorizontalDirectionalBlock {
+public class RaftBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     
     public static final MapCodec<RaftBlock> CODEC = simpleCodec(RaftBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     
     // Horizontal block shape (0.5 pixel height)
     protected static final VoxelShape SHAPE_HORIZONTAL = Block.box(0, 0, 0, 16, 0.5, 16);
@@ -47,7 +52,8 @@ public class RaftBlock extends HorizontalDirectionalBlock {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
-            .setValue(VERTICAL, false));
+            .setValue(VERTICAL, false)
+            .setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -98,12 +104,13 @@ public class RaftBlock extends HorizontalDirectionalBlock {
         
         return this.defaultBlockState()
                 .setValue(FACING, direction)
-                .setValue(VERTICAL, vertical);
+                .setValue(VERTICAL, vertical)
+                .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
     }
     
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, VERTICAL);
+        builder.add(FACING, VERTICAL, WATERLOGGED);
     }
     
     // The raft can exist anywhere, even suspended in air
@@ -124,7 +131,17 @@ public class RaftBlock extends HorizontalDirectionalBlock {
         BlockState neighbourState,
         RandomSource random
     ) {
+        // Vanilla waterlogging contract: source water flows out when the waterlogged block
+        // gains a water neighbor above/side.
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
         return state;
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     // Add method to allow rotation with shift+right click

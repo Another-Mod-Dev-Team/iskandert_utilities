@@ -263,6 +263,7 @@ public class ModCreativeModeTabs {
                                 pOutput.accept(ModItems.ARCANE_DICTIONARY.get());
                                 pOutput.accept(ModItems.MINIATURE_TENT.get());
                                 pOutput.accept(ModItems.CALLING_BELL.get());
+                                pOutput.accept(ModItems.REGAL_CUSHION.get());
 
                                 // Delivery-related items (after all artifacts)
                                 if (ArtifactsCompat.isLoaded()) {

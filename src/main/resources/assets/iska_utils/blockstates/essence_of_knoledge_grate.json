@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,waterlogged=true": {
       "model": "iska_utils:block/essence_of_knoledge_grate"
     },
-    "facing=east": {
+    "facing=north,waterlogged=false": {
+      "model": "iska_utils:block/essence_of_knoledge_grate"
+    },
+    "facing=east,waterlogged=true": {
       "model": "iska_utils:block/essence_of_knoledge_grate",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,waterlogged=false": {
+      "model": "iska_utils:block/essence_of_knoledge_grate",
+      "y": 90
+    },
+    "facing=south,waterlogged=true": {
       "model": "iska_utils:block/essence_of_knoledge_grate",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,waterlogged=false": {
+      "model": "iska_utils:block/essence_of_knoledge_grate",
+      "y": 180
+    },
+    "facing=west,waterlogged=true": {
+      "model": "iska_utils:block/essence_of_knoledge_grate",
+      "y": 270
+    },
+    "facing=west,waterlogged=false": {
       "model": "iska_utils:block/essence_of_knoledge_grate",
       "y": 270
     }

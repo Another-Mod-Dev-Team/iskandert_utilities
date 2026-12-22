@@ -77,6 +77,7 @@ import net.unfamily.iskautils.item.custom.JellyOfKnowledgeItem;
 import net.unfamily.iskautils.item.custom.SuspiciousDeliveryItem;
 import net.unfamily.iskautils.item.custom.artifact.AncientStarItem;
 import net.unfamily.iskautils.item.custom.artifact.MiniatureTentItem;
+import net.unfamily.iskautils.item.custom.artifact.RegalCushionItem;
 import net.unfamily.iskautils.item.custom.artifact.CallingBellItem;
 import net.unfamily.iskautils.item.custom.artifact.ArcaneDictionaryItem;
 import net.unfamily.iskautils.item.custom.artifact.ChosenCheeseItem;
@@ -369,6 +370,8 @@ public class ModItems {
             "miniature_tent", MiniatureTentItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> CALLING_BELL = ITEMS.registerItem(
             "calling_bell", CallingBellItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> REGAL_CUSHION = ITEMS.registerItem(
+            "regal_cushion", RegalCushionItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> JELLY_OF_KNOWLEDGE = ITEMS.registerItem(
             "jelly_of_knowledge", JellyOfKnowledgeItem::new, p -> p.stacksTo(64));
     public static final DeferredItem<Item> RUNIC_DICE = ITEMS.registerItem(

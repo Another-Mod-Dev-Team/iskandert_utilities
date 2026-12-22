@@ -14,8 +14,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,6 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,9 +40,10 @@ import net.unfamily.iskautils.util.PreviewAreaSupport;
 import net.unfamily.iskautils.block.entity.ModBlockEntities;
 import org.jetbrains.annotations.Nullable;
 
-public class SoulNullifierBlock extends DirectionalBlock implements EntityBlock {
+public class SoulNullifierBlock extends DirectionalBlock implements EntityBlock, SimpleWaterloggedBlock {
     public static final BooleanProperty ON = BooleanProperty.create("on");
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final MapCodec<SoulNullifierBlock> CODEC = simpleCodec(SoulNullifierBlock::new);
 
     private static final VoxelShape SHAPE_NORTH = buildShape(Direction.NORTH);
@@ -51,7 +58,8 @@ public class SoulNullifierBlock extends DirectionalBlock implements EntityBlock 
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ON, true)
-                .setValue(POWERED, false));
+                .setValue(POWERED, false)
+                .setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -61,7 +69,32 @@ public class SoulNullifierBlock extends DirectionalBlock implements EntityBlock 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ON, POWERED);
+        builder.add(FACING, ON, POWERED, WATERLOGGED);
+    }
+
+    // ===== Waterlogging support =====
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess ticks,
+            BlockPos pos,
+            Direction directionToNeighbour,
+            BlockPos neighbourPos,
+            BlockState neighbourState,
+            RandomSource random) {
+        // Vanilla waterlogging contract: source water flows out when the waterlogged block
+        // gains a water neighbor above/side.
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
@@ -71,7 +104,8 @@ public class SoulNullifierBlock extends DirectionalBlock implements EntityBlock 
         return this.defaultBlockState()
                 .setValue(FACING, facing)
                 .setValue(ON, true)
-                .setValue(POWERED, powered);
+                .setValue(POWERED, powered)
+                .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
     }
 
     @Override

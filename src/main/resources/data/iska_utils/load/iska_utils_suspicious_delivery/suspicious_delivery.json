@@ -313,6 +313,17 @@
       "quick_open": true
     },
     {
+      "weight": 100,
+      "luck": 150,
+      "jeimode": "show",
+      "do": [
+        {
+          "drop": "iska_utils:regal_cushion"
+        }
+      ],
+      "quick_open": true
+    },
+    {
       "weight": 50,
       "luck": 30,
       "jeimode": "show",
