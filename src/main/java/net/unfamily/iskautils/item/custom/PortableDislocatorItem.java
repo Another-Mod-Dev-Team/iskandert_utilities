@@ -33,6 +33,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.unfamily.iskautils.util.ArtifactTooltipUtil;
 import net.unfamily.iskautils.util.ModUtils;
 import net.unfamily.iskautils.block.ModBlocks;
+import net.unfamily.iskautils.block.RaftBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.unfamily.iskautils.block.entity.AngelBlockEntity;
 
@@ -673,6 +674,13 @@ public class PortableDislocatorItem extends Item {
                             // If there is water but no raft, place a raft
                             if (isWater && !isRaft) {
                                 placeRaft(level, data.targetX, safeY, data.targetZ);
+                            } else if (isWater && isRaft
+                                    && currentState.hasProperty(RaftBlock.WATERLOGGED)
+                                    && !currentState.getValue(RaftBlock.WATERLOGGED)
+                                    && currentState.getFluidState().isEmpty()) {
+                                // Existing dry raft over water: waterlog it so it holds the water
+                                level.setBlock(raftCheckPos,
+                                        currentState.setValue(RaftBlock.WATERLOGGED, true), 3);
                             }
                         }
                         
@@ -1021,9 +1029,14 @@ public class PortableDislocatorItem extends Item {
                     }
 
                     boolean isLiquid = !state.getFluidState().isEmpty();
+                    boolean isWaterlogged = state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                            && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                            && state.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER);
                     boolean isFree = state.isAir()
                             || (!isLiquid && state.is(net.minecraft.tags.BlockTags.REPLACEABLE))
-                            || (!isLiquid && state.is(net.minecraft.tags.BlockTags.FLOWERS));
+                            || (!isLiquid && state.is(net.minecraft.tags.BlockTags.FLOWERS))
+                            // Waterlogged mod blocks (e.g. rafts/plates placed in water) still count as free space
+                            || (isWaterlogged && !state.is(net.minecraft.tags.BlockTags.REPLACEABLE) && !state.isAir());
 
                     if (!isFree) {
                         return false;
@@ -1068,13 +1081,17 @@ public class PortableDislocatorItem extends Item {
             }
         }
         
-        // Valid ground: solid block, or water (which we can replace with raft)
+        // Valid ground: solid block, or water (which we can replace with raft),
+        // or an existing waterlogged raft/plate (already a walkable surface)
         boolean isSolid = groundState.isSolid();
+        boolean isWaterloggedSurface = groundState.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                && groundState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                && groundState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER);
         boolean isWater = isLiquid && (groundState.is(net.minecraft.world.level.block.Blocks.WATER) ||
                                       groundState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER) ||
                                       groundState.getFluidState().is(net.minecraft.world.level.material.Fluids.FLOWING_WATER));
         
-        return isSolid || isWater;
+        return isSolid || isWater || isWaterloggedSurface;
     }
     
     /**
@@ -1096,11 +1113,26 @@ public class PortableDislocatorItem extends Item {
                 if (isWater) {
                     // Place the raft one block higher than the water
                     BlockPos raftPos = new BlockPos(x, finalY, z);
-                    // Check if there's space for the raft
-                    if (level.getBlockState(raftPos).isAir()) {
-                        // Use the no_drop version of the raft
-                        level.setBlock(raftPos, ModBlocks.RAFT_NO_DROP.get().defaultBlockState(), 3);
-                        // Raft placed
+                    BlockState raftState = level.getBlockState(raftPos);
+                    // Check if there's space for the raft (air or a replaceable block, incl. water source)
+                    boolean replaceable = raftState.isAir()
+                            || (raftState.is(net.minecraft.tags.BlockTags.REPLACEABLE)
+                                && raftState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER));
+                    if (replaceable) {
+                        // Use the no_drop version of the raft, waterlogged when placed inside water
+                        BlockState placement = ModBlocks.RAFT_NO_DROP.get().defaultBlockState()
+                                .setValue(RaftBlock.WATERLOGGED, true);
+                        level.setBlock(raftPos, placement, 3);
+                        // Raft placed (waterlogged)
+                    } else if (raftState.is(ModBlocks.RAFT.get()) || raftState.is(ModBlocks.RAFT_NO_DROP.get())) {
+                        // Existing raft in water: make sure it is waterlogged (no flooding through it)
+                        if (raftState.hasProperty(RaftBlock.WATERLOGGED)
+                                && !raftState.getValue(RaftBlock.WATERLOGGED)
+                                && raftState.getFluidState().isEmpty()
+                                && groundState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)) {
+                            level.setBlock(raftPos,
+                                    raftState.setValue(RaftBlock.WATERLOGGED, true), 3);
+                        }
                     }
                     
                     // Note: The Y offset will be handled directly in the handlePendingTeleportation method
@@ -2037,16 +2069,21 @@ public class PortableDislocatorItem extends Item {
     private static void placeRaft(Level level, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
         
-        // Verify that the block is air or replaceable and NOT a liquid
+        // Verify that the block is air, a replaceable dry block, or a water source
+        // (water sources are replaced by a waterlogged raft so the water stays held)
         BlockState currentState = level.getBlockState(pos);
-        if (!currentState.isAir() && 
-            !(currentState.is(net.minecraft.tags.BlockTags.REPLACEABLE) && currentState.getFluidState().isEmpty())) {
-
+        boolean isWaterSource = currentState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)
+                && currentState.getFluidState().isSource();
+        boolean isDryReplaceable = currentState.isAir()
+                || (currentState.is(net.minecraft.tags.BlockTags.REPLACEABLE) && currentState.getFluidState().isEmpty());
+        if (!isDryReplaceable && !isWaterSource) {
             return;
         }
         
-        // place the Raft
-        level.setBlock(pos, ModBlocks.RAFT_NO_DROP.get().defaultBlockState(), 3);
+        // place the Raft (waterlogged when replacing a water source)
+        BlockState placement = ModBlocks.RAFT_NO_DROP.get().defaultBlockState()
+                .setValue(RaftBlock.WATERLOGGED, isWaterSource);
+        level.setBlock(pos, placement, 3);
 
     }
 } 

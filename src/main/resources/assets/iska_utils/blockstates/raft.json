@@ -1,34 +1,64 @@
 {
   "variants": {
-    "facing=north,vertical=false": {
+    "facing=north,vertical=false,waterlogged=true": {
       "model": "iska_utils:block/raft"
     },
-    "facing=east,vertical=false": {
+    "facing=north,vertical=false,waterlogged=false": {
+      "model": "iska_utils:block/raft"
+    },
+    "facing=east,vertical=false,waterlogged=true": {
       "model": "iska_utils:block/raft",
       "y": 90
     },
-    "facing=south,vertical=false": {
+    "facing=east,vertical=false,waterlogged=false": {
+      "model": "iska_utils:block/raft",
+      "y": 90
+    },
+    "facing=south,vertical=false,waterlogged=true": {
       "model": "iska_utils:block/raft",
       "y": 180
     },
-    "facing=west,vertical=false": {
+    "facing=south,vertical=false,waterlogged=false": {
+      "model": "iska_utils:block/raft",
+      "y": 180
+    },
+    "facing=west,vertical=false,waterlogged=true": {
       "model": "iska_utils:block/raft",
       "y": 270
     },
-    "facing=north,vertical=true": {
+    "facing=west,vertical=false,waterlogged=false": {
+      "model": "iska_utils:block/raft",
+      "y": 270
+    },
+    "facing=north,vertical=true,waterlogged=true": {
       "model": "iska_utils:block/raft_vertical"
     },
-    "facing=east,vertical=true": {
+    "facing=north,vertical=true,waterlogged=false": {
+      "model": "iska_utils:block/raft_vertical"
+    },
+    "facing=east,vertical=true,waterlogged=true": {
       "model": "iska_utils:block/raft_vertical",
       "y": 90
     },
-    "facing=south,vertical=true": {
+    "facing=east,vertical=true,waterlogged=false": {
+      "model": "iska_utils:block/raft_vertical",
+      "y": 90
+    },
+    "facing=south,vertical=true,waterlogged=true": {
       "model": "iska_utils:block/raft_vertical",
       "y": 180
     },
-    "facing=west,vertical=true": {
+    "facing=south,vertical=true,waterlogged=false": {
+      "model": "iska_utils:block/raft_vertical",
+      "y": 180
+    },
+    "facing=west,vertical=true,waterlogged=true": {
+      "model": "iska_utils:block/raft_vertical",
+      "y": 270
+    },
+    "facing=west,vertical=true,waterlogged=false": {
       "model": "iska_utils:block/raft_vertical",
       "y": 270
     }
   }
-} 
+}

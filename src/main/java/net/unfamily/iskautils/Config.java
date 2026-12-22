@@ -1217,6 +1217,11 @@ public class Config
             .comment("Ticks of ethereal_slow_falling when leaving Ghost Brazier ethereal form (0 = disabled).")
             .defineInRange("556_ghost_brazier_exit_slow_falling_ticks", 600, 0, Integer.MAX_VALUE);
 
+    private static final ModConfigSpec.IntValue REGAL_CUSHION_COOLDOWN_TICKS = BUILDER
+            .comment("Recharge time in ticks for the Regal Cushion (20 ticks = 1 second).",
+                    "The cushion negates the first damage taken while charged; any damage taken restarts the recharge.")
+            .defineInRange("557_regal_cushion_cooldown_ticks", 600, 1, Integer.MAX_VALUE);
+
     private static final ModConfigSpec.DoubleValue ENTROPIC_RING_APOTHEOSIS_HAVEN_MULT = BUILDER
             .comment("Entropic Ring damage multiplier at Apotheosis WorldTier Haven.")
             .defineInRange("530_entropic_ring_apotheosis_haven_mult", 1.0D, 0.0D, 100.0D);
@@ -2454,6 +2459,7 @@ public class Config
     public static int ghostBrazierDurationTicks;
     public static int ghostBrazierCastTicks;
     public static int ghostBrazierExitSlowFallingTicks;
+    public static int regalCushionCooldownTicks;
     public static int essenceOfKnowledgeGrateXpPointsPerTick;
     public static int essenceOfKnowledgeGrateMaxXpPointsPerTick;
     public static int essenceOfKnowledgeGrateAccelerationTicks;
@@ -2879,6 +2885,7 @@ public class Config
         ghostBrazierDurationTicks = GHOST_BRAZIER_DURATION_TICKS.get();
         ghostBrazierCastTicks = GHOST_BRAZIER_CAST_TICKS.get();
         ghostBrazierExitSlowFallingTicks = GHOST_BRAZIER_EXIT_SLOW_FALLING_TICKS.get();
+        regalCushionCooldownTicks = REGAL_CUSHION_COOLDOWN_TICKS.get();
         essenceOfKnowledgeGrateXpPointsPerTick = ESSENCE_OF_KNOWLEDGE_GRATE_XP_POINTS_PER_TICK.get();
         essenceOfKnowledgeGrateMaxXpPointsPerTick = ESSENCE_OF_KNOWLEDGE_GRATE_MAX_XP_POINTS_PER_TICK.get();
         essenceOfKnowledgeGrateAccelerationTicks = ESSENCE_OF_KNOWLEDGE_GRATE_ACCELERATION_TICKS.get();

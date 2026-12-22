@@ -17,14 +17,18 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -36,10 +40,11 @@ import java.util.function.Supplier;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.unfamily.iskautils.Config;
 
-public class VectorBlock extends HorizontalDirectionalBlock {
+public class VectorBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     private static final ModLogger LOGGER = ModLogger.of(VectorBlock.class);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final MapCodec<VectorBlock> CODEC = simpleCodec(VectorBlock::new);
     
     // Block shape based on the model (0.5 pixel height)
@@ -71,7 +76,8 @@ public class VectorBlock extends HorizontalDirectionalBlock {
         super(properties.sound(SoundType.DEEPSLATE));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
-            .setValue(VERTICAL, false));
+            .setValue(VERTICAL, false)
+            .setValue(WATERLOGGED, false));
         this.speedSupplier = speedSupplier;
         this.affectsPlayers = affectsPlayers;
     }
@@ -491,7 +497,25 @@ public class VectorBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, VERTICAL, WATERLOGGED);
+    }
+
+    // ===== Waterlogging support =====
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = placementState(context);
+        return state.setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+    }
+
+    /** Base placement logic (without waterlogging), shared with getStateForPlacement. */
+    private BlockState placementState(BlockPlaceContext context) {
         Direction clickedFace = context.getClickedFace();
         Direction horizontalDirection = context.getHorizontalDirection();
         Player player = context.getPlayer();
@@ -526,7 +550,13 @@ public class VectorBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, VERTICAL);
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                 LevelAccessor level, BlockPos currentPos, BlockPos neighborPos) {
+        // Vanilla waterlogging contract: source water flows out when the waterlogged block
+        // gains a water neighbor above/side.
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 } 

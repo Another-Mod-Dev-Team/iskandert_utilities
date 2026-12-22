@@ -79,6 +79,7 @@ import net.unfamily.iskautils.Config;
 import org.jetbrains.annotations.Nullable;
 import net.unfamily.iskautils.item.custom.artifact.AncientStarItem;
 import net.unfamily.iskautils.item.custom.artifact.MiniatureTentItem;
+import net.unfamily.iskautils.item.custom.artifact.RegalCushionItem;
 import net.unfamily.iskautils.item.custom.artifact.CallingBellItem;
 import net.unfamily.iskautils.item.custom.artifact.ArcaneDictionaryItem;
 import net.unfamily.iskautils.item.custom.artifact.ChosenCheeseItem;
@@ -427,6 +428,8 @@ public class ModItems {
             () -> new MiniatureTentItem(new Item.Properties()));
     public static final DeferredItem<Item> CALLING_BELL = ITEMS.register("calling_bell",
             () -> new CallingBellItem(new Item.Properties()));
+    public static final DeferredItem<Item> REGAL_CUSHION = ITEMS.register("regal_cushion",
+            () -> new RegalCushionItem(new Item.Properties()));
     public static final DeferredItem<Item> JELLY_OF_KNOWLEDGE = ITEMS.register("jelly_of_knowledge",
             () -> new JellyOfKnowledgeItem(new Item.Properties().stacksTo(64)));
     public static final DeferredItem<Item> RUNIC_DICE = ITEMS.register("runic_dice",

@@ -95,7 +95,8 @@ public class CrystalCageItem extends Item {
             var existingState = level.getBlockState(clickedPos);
             var trapState = ModBlocks.CRYSTAL_CAGE_TRAP_PLATE.get().defaultBlockState()
                     .setValue(VectorBlock.FACING,   existingState.getValue(VectorBlock.FACING))
-                    .setValue(VectorBlock.VERTICAL,  existingState.getValue(VectorBlock.VERTICAL));
+                    .setValue(VectorBlock.VERTICAL,  existingState.getValue(VectorBlock.VERTICAL))
+                    .setValue(VectorBlock.WATERLOGGED, existingState.getValue(VectorBlock.WATERLOGGED));
             level.setBlock(clickedPos, trapState, 3);
             serverLevel.playSound(null, clickedPos,
                     SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 0.9F);

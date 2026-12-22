@@ -19,10 +19,15 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -41,8 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Base drain always runs; sneak toggles acceleration on/off (resets off when leaving all grates).
  * Standing on multiple grates (edges) shares one acceleration session and drains into each tank.
  */
-public class EssenceOfKnowledgeGrateBlock extends HorizontalDirectionalBlock {
+public class EssenceOfKnowledgeGrateBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final MapCodec<EssenceOfKnowledgeGrateBlock> CODEC = simpleCodec(EssenceOfKnowledgeGrateBlock::new);
 
     /** Matches {@code plate_base} height (0.5 / 16 block). */
@@ -67,7 +73,9 @@ public class EssenceOfKnowledgeGrateBlock extends HorizontalDirectionalBlock {
 
     public EssenceOfKnowledgeGrateBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -77,12 +85,21 @@ public class EssenceOfKnowledgeGrateBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, WATERLOGGED);
+    }
+
+    // ===== Waterlogging support =====
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
     }
 
     @Override
@@ -110,6 +127,11 @@ public class EssenceOfKnowledgeGrateBlock extends HorizontalDirectionalBlock {
             BlockPos neighborPos) {
         if (direction == Direction.DOWN && !canSurvive(state, level, currentPos)) {
             return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
+        // Vanilla waterlogging contract: source water flows out when the waterlogged block
+        // gains a water neighbor above/side.
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return state;
     }

@@ -38,6 +38,12 @@ public class LivingIncomingDamageEventHandler {
             return;
         }
 
+        // Regal Cushion runs first: negates the hit if charged, and always restarts its
+        // recharge on any damage taken (even damage later negated by another mechanic).
+        if (player instanceof ServerPlayer serverPlayer) {
+            RegalCushionEffects.tryActivate(event, serverPlayer);
+        }
+
         if (player instanceof ServerPlayer serverPlayer
                 && LastingCandyEffects.cancelIfInvulnerable(event, serverPlayer)) {
             clearStages(player);
@@ -47,7 +53,7 @@ public class LivingIncomingDamageEventHandler {
         // Process Greedy Shield first (has highest priority)
         // Returns true if damage was completely blocked
         boolean damageCompletelyBlocked = processGreedyShield(event, player);
-        
+
         // Process Necrotic Crystal Heart only if:
         // 1. Greedy Shield didn't completely block the damage
         // 2. There's still damage remaining
@@ -176,12 +182,6 @@ public class LivingIncomingDamageEventHandler {
         if (random.nextDouble() < Config.greedyShieldBlockChance) {
             // Completely block the damage
             event.setAmount(0.0f);
-            if (player.level().isClientSide) {
-                player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable("message.iska_utils.greedy_shield.blocked"),
-                    true // actionbar
-                );
-            }
             return true; // Damage completely blocked
         }
 
@@ -192,12 +192,6 @@ public class LivingIncomingDamageEventHandler {
             // Reduce damage by the configured amount (multiply by reduceAmount to get remaining damage)
             float reducedDamage = originalDamage * (float)Config.greedyShieldReduceAmount;
             event.setAmount(reducedDamage);
-            if (player.level().isClientSide) {
-                player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable("message.iska_utils.greedy_shield.reduced"),
-                    true // actionbar
-                );
-            }
         }
         
         return false; // Damage was not completely blocked (may have been reduced)

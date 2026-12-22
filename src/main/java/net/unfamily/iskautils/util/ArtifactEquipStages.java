@@ -27,6 +27,8 @@ public final class ArtifactEquipStages {
     public static final String RUNIC_DICE = "iska_utils_internal-runic_dice_equip";
     public static final String GREEDY_SHIELD = "iska_utils_internal-greedy_shield_equip";
     public static final String NECRO_CRYSTAL_HEART = "iska_utils_internal-necro_crystal_heart_equip";
+    /** Regal Cushion — matches {@link ArcaneArtifactItem} auto-stage naming for the item id. */
+    public static final String REGAL_CUSHION = "iska_utils_internal-regal_cushion_equip";
     public static final String ENTROPIC_CHAMPAGNE = "iska_utils_internal-entropic_champagne_equip";
     public static final String LASTING_CANDY = "iska_utils_internal-lasting_candy_equip";
     public static final String CLASSIC_CHRISTMAS_BAUBLE = "iska_utils_internal-classic_christmas_bauble_equip";
@@ -45,6 +47,7 @@ public final class ArtifactEquipStages {
             THE_DECEPTION,
             GREEDY_SHIELD,
             NECRO_CRYSTAL_HEART,
+            REGAL_CUSHION,
             ANCIENT_STAR,
             MINIATURE_TENT,
             RUNIC_DICE,
@@ -87,6 +90,7 @@ public final class ArtifactEquipStages {
         map.put(ModItems.THE_DECEPTION.get(), THE_DECEPTION);
         map.put(ModItems.GREEDY_SHIELD.get(), GREEDY_SHIELD);
         map.put(ModItems.NECROTIC_CRYSTAL_HEART.get(), NECRO_CRYSTAL_HEART);
+        map.put(ModItems.REGAL_CUSHION.get(), REGAL_CUSHION);
         map.put(ModItems.ANCIENT_STAR.get(), ANCIENT_STAR);
         map.put(ModItems.MINIATURE_TENT.get(), MINIATURE_TENT);
         map.put(ModItems.RUNIC_DICE.get(), RUNIC_DICE);

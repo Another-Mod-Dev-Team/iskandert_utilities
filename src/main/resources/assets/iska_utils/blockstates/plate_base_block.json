@@ -1,34 +1,64 @@
 {
   "variants": {
-    "vertical=false,facing=north": {
+    "vertical=false,facing=north,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block"
     },
-    "vertical=false,facing=east": {
+    "vertical=false,facing=north,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block"
+    },
+    "vertical=false,facing=east,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block",
       "y": 90
     },
-    "vertical=false,facing=south": {
+    "vertical=false,facing=east,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block",
+      "y": 90
+    },
+    "vertical=false,facing=south,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block",
       "y": 180
     },
-    "vertical=false,facing=west": {
+    "vertical=false,facing=south,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block",
+      "y": 180
+    },
+    "vertical=false,facing=west,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block",
       "y": 270
     },
-    "vertical=true,facing=north": {
+    "vertical=false,facing=west,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block",
+      "y": 270
+    },
+    "vertical=true,facing=north,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block_vertical"
     },
-    "vertical=true,facing=east": {
+    "vertical=true,facing=north,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block_vertical"
+    },
+    "vertical=true,facing=east,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block_vertical",
       "y": 90
     },
-    "vertical=true,facing=south": {
+    "vertical=true,facing=east,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block_vertical",
+      "y": 90
+    },
+    "vertical=true,facing=south,waterlogged=true": {
       "model": "iska_utils:block/plate_base_block_vertical",
       "y": 180
     },
-    "vertical=true,facing=west": {
+    "vertical=true,facing=south,waterlogged=false": {
+      "model": "iska_utils:block/plate_base_block_vertical",
+      "y": 180
+    },
+    "vertical=true,facing=west,waterlogged=true": {
+      "model": "iska_utils:block/plate_base_block_vertical",
+      "y": 270
+    },
+    "vertical=true,facing=west,waterlogged=false": {
       "model": "iska_utils:block/plate_base_block_vertical",
       "y": 270
     }
   }
-} 
+}
