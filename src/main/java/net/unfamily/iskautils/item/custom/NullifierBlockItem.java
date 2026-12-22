@@ -25,6 +25,7 @@ public class NullifierBlockItem extends BlockItem {
         tooltip.accept(ArtifactTooltipUtil.loreLine("tooltip.iska_utils." + tooltipKey + ".effect"));
         int radius = switch (tooltipKey) {
             case "wander_nullifier" -> Config.wanderNullifierRadius;
+            case "phantom_nullifier" -> Config.phantomNullifierRadius;
             case "soul_nullifier"   -> Config.soulNullifierRadius;
             case "flight_nullifier", "climbing_nullifier" -> Config.enderNullifierRadius;
             default                 -> Config.enderNullifierRadius;

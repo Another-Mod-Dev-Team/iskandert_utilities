@@ -31,6 +31,10 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("wander_nullifier", () ->
                     new BlockEntityType<>(WanderNullifierBlockEntity::new, ModBlocks.WANDER_NULLIFIER.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PhantomNullifierBlockEntity>> PHANTOM_NULLIFIER_BE =
+            BLOCK_ENTITIES.register("phantom_nullifier", () ->
+                    new BlockEntityType<>(PhantomNullifierBlockEntity::new, ModBlocks.PHANTOM_NULLIFIER.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SoulNullifierBlockEntity>> SOUL_NULLIFIER_BE =
             BLOCK_ENTITIES.register("soul_nullifier", () ->
                     new BlockEntityType<>(SoulNullifierBlockEntity::new, ModBlocks.SOUL_NULLIFIER.get()));

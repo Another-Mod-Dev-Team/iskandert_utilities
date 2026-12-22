@@ -134,6 +134,18 @@ public class Config {
             .comment("Extra per-axis range added per Range Module in a Soul Nullifier slot")
             .defineInRange("008_soulNullifierRangeModuleBonus", 8, 1, 128);
 
+    private static final ModConfigSpec.IntValue PHANTOM_NULLIFIER_RADIUS = BUILDER
+            .comment("Default per-axis radius for Phantom Nullifier (overridable per-block via GUI)")
+            .defineInRange("011_phantomNullifierRadius", 64, 1, 128);
+
+    private static final ModConfigSpec.IntValue PHANTOM_NULLIFIER_MAX_RANGE = BUILDER
+            .comment("Maximum per-axis radius a Phantom Nullifier can reach (without range modules)")
+            .defineInRange("012_phantomNullifierMaxRange", 64, 1, 256);
+
+    private static final ModConfigSpec.IntValue PHANTOM_NULLIFIER_RANGE_MODULE_BONUS = BUILDER
+            .comment("Extra per-axis range added per Range Module in a Phantom Nullifier slot")
+            .defineInRange("013_phantomNullifierRangeModuleBonus", 64, 1, 128);
+
     private static final ModConfigSpec.IntValue NULLIFIER_RANGE_UPGRADE_MAX = BUILDER
             .comment("Maximum number of Range Module items stackable in a nullifier's module slot")
             .defineInRange("009_nullifierRangeUpgradeMax", 3, 0, 64);
@@ -2212,6 +2224,9 @@ public class Config {
     public static int enderNullifierRangeModuleBonus;
     public static int wanderNullifierRangeModuleBonus;
     public static int soulNullifierRangeModuleBonus;
+    public static int phantomNullifierRadius;
+    public static int phantomNullifierMaxRange;
+    public static int phantomNullifierRangeModuleBonus;
     public static boolean sacredRubberTreeGrowthEnabled;
     public static boolean sacredRubberMegaTreeGrowthEnabled;
     public static boolean verticalCharmEnabled;
@@ -2605,6 +2620,9 @@ public class Config {
         wanderNullifierMaxRange = WANDER_NULLIFIER_MAX_RANGE.get();
         soulNullifierRadius = SOUL_NULLIFIER_RADIUS.get();
         soulNullifierMaxRange = SOUL_NULLIFIER_MAX_RANGE.get();
+        phantomNullifierRadius = PHANTOM_NULLIFIER_RADIUS.get();
+        phantomNullifierMaxRange = PHANTOM_NULLIFIER_MAX_RANGE.get();
+        phantomNullifierRangeModuleBonus = PHANTOM_NULLIFIER_RANGE_MODULE_BONUS.get();
         nullifierRangeUpgradeMax = NULLIFIER_RANGE_UPGRADE_MAX.get();
         nullifierIgnoredEntities = new java.util.ArrayList<>(NULLIFIER_IGNORED_ENTITIES.get());
         enderNullifierRangeModuleBonus = ENDER_NULLIFIER_RANGE_MODULE_BONUS.get();

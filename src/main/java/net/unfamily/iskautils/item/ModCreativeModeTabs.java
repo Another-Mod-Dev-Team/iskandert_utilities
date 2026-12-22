@@ -156,6 +156,7 @@ public class ModCreativeModeTabs {
                                 pOutput.accept(ModItems.FLIGHT_NULLIFIER.get());
                                 pOutput.accept(ModItems.CLIMBING_NULLIFIER.get());
                                 pOutput.accept(ModItems.WANDER_NULLIFIER.get());
+                                pOutput.accept(ModItems.PHANTOM_NULLIFIER.get());
                                 if (net.neoforged.fml.ModList.get().isLoaded("forbidden_arcanus")) {
                                     pOutput.accept(ModItems.SOUL_NULLIFIER.get());
                                 }

@@ -11,7 +11,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public interface INullifierBE {
 
     enum NullifierType {
-        ENDER(0), WANDER(1), SOUL(2), FLIGHT(3), CLIMBING(4);
+        ENDER(0), WANDER(1), SOUL(2), FLIGHT(3), CLIMBING(4), PHANTOM(5);
         private final int id;
         NullifierType(int id) { this.id = id; }
         public int getId() { return id; }
@@ -21,16 +21,17 @@ public interface INullifierBE {
                 case 2 -> SOUL;
                 case 3 -> FLIGHT;
                 case 4 -> CLIMBING;
+                case 5 -> PHANTOM;
                 default -> ENDER;
             };
         }
 
         /**
-         * Soul / Wander: target button locked to Only mobs.
+         * Soul / Wander / Phantom: target button locked to Only mobs.
          * Ender / Flight / Climbing cycle Only mobs → Both → Only players (no Disabled).
          */
         public boolean locksTargetToMobsOnly() {
-            return this == SOUL || this == WANDER;
+            return this == SOUL || this == WANDER || this == PHANTOM;
         }
 
         /** @deprecated use {@link #locksTargetToMobsOnly()} */
