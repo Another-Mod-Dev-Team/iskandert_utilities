@@ -11,6 +11,7 @@
     "iska_utils:climbing_nullifier",
     "iska_utils:wander_nullifier",
     "iska_utils:soul_nullifier",
+    "iska_utils:phantom_nullifier",
     "iska_utils:fan",
     "iska_utils:pattern_crafter",
     "iska_utils:improved_pattern_crafter",
