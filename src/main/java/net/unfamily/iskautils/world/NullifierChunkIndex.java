@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.unfamily.iskautils.Config;
+import net.unfamily.iskautils.block.PhantomNullifierBlock;
 import net.unfamily.iskautils.block.SoulNullifierBlock;
 import net.unfamily.iskautils.block.WanderNullifierBlock;
 
@@ -23,7 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class NullifierChunkIndex {
     public enum Kind {
         WANDER,
-        SOUL
+        SOUL,
+        PHANTOM
     }
 
     private record ChunkKey(ResourceKey<Level> dimension, int chunkX, int chunkZ) {}
@@ -38,6 +40,7 @@ public final class NullifierChunkIndex {
     static {
         chunkCountsByKind.put(Kind.WANDER, new ConcurrentHashMap<>());
         chunkCountsByKind.put(Kind.SOUL, new ConcurrentHashMap<>());
+        chunkCountsByKind.put(Kind.PHANTOM, new ConcurrentHashMap<>());
     }
 
     private NullifierChunkIndex() {}
@@ -138,11 +141,17 @@ public final class NullifierChunkIndex {
                     && state.getValue(WanderNullifierBlock.ON);
             case SOUL -> state.getBlock() instanceof SoulNullifierBlock soul
                     && state.getValue(SoulNullifierBlock.ON);
+            case PHANTOM -> state.getBlock() instanceof PhantomNullifierBlock phantom
+                    && state.getValue(PhantomNullifierBlock.ON);
         };
     }
 
     private static int radiusFor(Kind kind) {
-        return kind == Kind.WANDER ? Config.wanderNullifierRadius : Config.enderNullifierRadius;
+        return switch (kind) {
+            case WANDER -> Config.wanderNullifierRadius;
+            case SOUL -> Config.enderNullifierRadius;
+            case PHANTOM -> Config.phantomNullifierRadius;
+        };
     }
 
     private static boolean isWithinCubeRadius(BlockPos center, double x, double y, double z, int radius) {

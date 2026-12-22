@@ -291,6 +291,17 @@ public class ModBlocks {
     public static final DeferredBlock<WanderNullifierBlock> WANDER_NULLIFIER = BLOCKS.register("wander_nullifier",
             () -> new WanderNullifierBlock(WANDER_NULLIFIER_PROPERTIES));
 
+    private static final BlockBehaviour.Properties PHANTOM_NULLIFIER_PROPERTIES = BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_GRAY)
+            .strength(1.5f, 6.0f)
+            .sound(SoundType.DEEPSLATE)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .lightLevel((state) -> state.getValue(PhantomNullifierBlock.ON) ? 7 : 0);
+
+    public static final DeferredBlock<PhantomNullifierBlock> PHANTOM_NULLIFIER = BLOCKS.register("phantom_nullifier",
+            () -> new PhantomNullifierBlock(PHANTOM_NULLIFIER_PROPERTIES));
+
     private static final BlockBehaviour.Properties SOUL_NULLIFIER_PROPERTIES = BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_LIGHT_BLUE)
             .strength(1.5f, 6.0f)

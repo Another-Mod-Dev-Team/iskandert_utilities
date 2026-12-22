@@ -79,6 +79,7 @@ public final class IskaUtilsClientModEvents {
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ETHEREAL_GLASS_PANE.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ETHEREAL_OBSCURE_GLASS.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ETHEREAL_FRAME.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.PHANTOM_NULLIFIER.get(), RenderType.translucent());
 
             // Register client-side camouflage callback for EtherealFrame
             net.unfamily.iskautils.block.entity.EtherealFrameBlockEntity.setClientCamouflageCallback(

@@ -1384,8 +1384,8 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         }
 
         if (subView == SubView.MAIN && redstoneButton != null && redstoneButton.isHovered()) {
-            guiGraphics.renderComponentTooltip(this.font,
-MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
+            MachineGuiButtons.renderTooltipLines(guiGraphics, this.font, mouseX, mouseY,
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), true));
         }
 
         // Mark Input button tooltip (same style as Structure Placer set_inventory)

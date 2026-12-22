@@ -452,8 +452,8 @@ public class AutoShopScreen extends AbstractContainerScreen<AutoShopMenu>
         renderFilterGhost(guiGraphics);
         renderFilterGhostTooltip(guiGraphics, mouseX, mouseY);
         if (redstoneModeButton != null && redstoneModeButton.isHovered()) {
-            guiGraphics.renderComponentTooltip(font,
-MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
+            MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY,
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), true));
         }
         renderTankTooltip(guiGraphics, mouseX, mouseY);
     }

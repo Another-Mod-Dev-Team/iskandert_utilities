@@ -202,8 +202,8 @@ public class FactoryScreen extends AbstractContainerScreen<FactoryMenu> {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         if (redstoneModeButton != null && redstoneModeButton.isHovered()) {
-            guiGraphics.renderComponentTooltip(this.font,
-MachineGuiButtons.splitTooltipLines(MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true)), mouseX, mouseY);
+            MachineGuiButtons.renderTooltipLines(guiGraphics, this.font, mouseX, mouseY,
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), true));
         }
     }
 

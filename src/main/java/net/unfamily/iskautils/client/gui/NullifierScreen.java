@@ -498,6 +498,7 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
             case 2 -> "gui.iska_utils.soul_nullifier.title";
             case 3 -> "gui.iska_utils.flight_nullifier.title";
             case 4 -> "gui.iska_utils.climbing_nullifier.title";
+            case 5 -> "gui.iska_utils.phantom_nullifier.title";
             default -> "gui.iska_utils.ender_nullifier.title";
         };
         Component title = Component.translatable(titleKey);

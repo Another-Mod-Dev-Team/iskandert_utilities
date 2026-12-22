@@ -427,7 +427,7 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
         } else if (visionButton != null && visionButton.isMouseOver(mouseX, mouseY)) {
             renderButtonTooltip(graphics, mouseX, mouseY, flameVisionStateTooltip(), true);
         } else if (redstoneButton != null && redstoneButton.isMouseOver(mouseX, mouseY)) {
-            renderButtonTooltip(graphics, mouseX, mouseY, redstoneStateLine(), true);
+            renderButtonTooltip(graphics, mouseX, mouseY, redstoneStateLines(), true);
         } else if (showAreaButton != null && showAreaButton.isMouseOver(mouseX, mouseY)) {
             graphics.renderTooltip(
                     font,
@@ -448,6 +448,20 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
                     mouseY);
         } else {
             graphics.renderTooltip(font, primary, mouseX, mouseY);
+        }
+    }
+
+    /**
+     * Renders a multi-line state tooltip (one {@link Component} per line, styles preserved),
+     * optionally followed by the "Right click: back" hint line.
+     */
+    private void renderButtonTooltip(GuiGraphics graphics, int mouseX, int mouseY, List<Component> primaryLines, boolean withBack) {
+        if (withBack) {
+            List<Component> lines = new java.util.ArrayList<>(primaryLines);
+            lines.add(Component.translatable(TOOLTIP_RIGHT_CLICK_BACK));
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else {
+            graphics.renderComponentTooltip(font, primaryLines, mouseX, mouseY);
         }
     }
 
@@ -517,17 +531,18 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
         };
     }
 
-    private MutableComponent redstoneStateLine() {
+    private List<Component> redstoneStateLines() {
         int redstoneMode = menu.getRedstoneMode();
         if (redstoneMode == 3) {
             redstoneMode = 4;
         }
-        return Component.translatable(switch (redstoneMode) {
-            case 0 -> "gui.iska_utils.generic.redstone_mode.none";
-            case 1 -> "gui.iska_utils.generic.redstone_mode.low";
-            case 2 -> "gui.iska_utils.generic.redstone_mode.high";
-            case 4 -> "gui.iska_utils.generic.redstone_mode.disabled";
-            default -> "gui.iska_utils.generic.redstone_mode.none";
-        });
+        int shown = switch (redstoneMode) {
+            case 0 -> 0; // Ignore
+            case 1 -> 1; // Low
+            case 2 -> 2; // High (redstone_gui.png overlay)
+            case 4 -> 4; // Disabled
+            default -> 0;
+        };
+        return MachineGuiButtons.redstoneTooltipLines(shown, true);
     }
 }

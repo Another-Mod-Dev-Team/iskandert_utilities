@@ -612,6 +612,9 @@ public class ModItems {
     public static final DeferredItem<Item> WANDER_NULLIFIER = ITEMS.register("wander_nullifier",
             () -> new NullifierBlockItem(ModBlocks.WANDER_NULLIFIER.get(), props(), "wander_nullifier"));
 
+    public static final DeferredItem<Item> PHANTOM_NULLIFIER = ITEMS.register("phantom_nullifier",
+            () -> new NullifierBlockItem(ModBlocks.PHANTOM_NULLIFIER.get(), props(), "phantom_nullifier"));
+
     public static final DeferredItem<Item> SOUL_NULLIFIER = ITEMS.register("soul_nullifier",
             () -> new NullifierBlockItem(ModBlocks.SOUL_NULLIFIER.get(), props(), "soul_nullifier"));
 
