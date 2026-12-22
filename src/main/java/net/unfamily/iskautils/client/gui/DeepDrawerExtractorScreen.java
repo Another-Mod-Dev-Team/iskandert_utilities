@@ -919,8 +919,8 @@ public class DeepDrawerExtractorScreen extends AbstractContainerScreen<DeepDrawe
         
         if (subView != SubView.HOW_TO_USE) {
             if (redstoneModeButton != null && redstoneModeButton.isMouseOver(mouseX, mouseY)) {
-                MachineGuiButtons.renderTooltipLine(guiGraphics, font, mouseX, mouseY,
-                        MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true));
+                MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY,
+                        MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), true));
             }
             if (isFilterListOpen()) {
                 renderScrollbar(guiGraphics, mouseX, mouseY);

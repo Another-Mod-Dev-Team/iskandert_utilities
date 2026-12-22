@@ -21,7 +21,6 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.unfamily.iskalib.client.marker.AreaBorderRenderer;
 import net.unfamily.iskautils.IskaUtils;
 import net.unfamily.iskautils.item.ModItems;
-import net.unfamily.iskautils.network.packet.NullifierAreaOffsetC2SPacket;
 import net.unfamily.iskautils.network.packet.NullifierRangeC2SPacket;
 import net.unfamily.iskautils.network.packet.NullifierRedstoneModeC2SPacket;
 import net.unfamily.iskautils.network.packet.NullifierShowAreaC2SPacket;
@@ -63,13 +62,13 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
     private static final int RANGE_BTN_X = 8;
     private static final int SHOW_BTN_W = 40;
     private static final int SHOW_BTN_X = GUI_WIDTH - 8 - SHOW_BTN_W;
-    private static final int RANGE_INNER_X = RANGE_BTN_X + BTN + ROW_BTN_GAP;
-    private static final int RANGE_INNER_WIDTH = SHOW_BTN_X - RANGE_INNER_X - BTN - ROW_BTN_GAP;
-    private static final int RANGE_OFFSET_RIGHT_X = SHOW_BTN_X - ROW_BTN_GAP - BTN;
+    private static final int RANGE_INNER_X = RANGE_BTN_X;
+    private static final int RANGE_INNER_WIDTH = SHOW_BTN_X - RANGE_INNER_X - ROW_BTN_GAP;
 
     private ItemIconButton redstoneModeButton;
     private ItemIconButton targetModeButton;
-    private Button rangeButton;
+    private Button rangeMinusButton;
+    private Button rangePlusButton;
     private Button showAreaButton;
     private Button closeButton;
     private boolean showingArea;
@@ -111,17 +110,13 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
                 Component.empty()));
         updateTargetModeButtonState();
 
-        addRenderableWidget(Button.builder(Component.literal("\u00AB"), b -> sendAreaOffset(-1))
-                .bounds(leftPos + RANGE_BTN_X, topPos + RANGE_ROW_Y, BTN, BTN)
-                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.collecting_crate.offset_left")))
+        rangeMinusButton = addRenderableWidget(Button.builder(Component.literal("-"), b -> sendRange(rangeStep()))
+                .bounds(leftPos + RANGE_INNER_X, topPos + RANGE_ROW_Y, BTN, BTN)
+                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.nullifier.tooltip.range_minus")))
                 .build());
-        rangeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {})
-                .bounds(leftPos + RANGE_INNER_X, topPos + RANGE_ROW_Y, RANGE_INNER_WIDTH, BTN)
-                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.nullifier.tooltip.range")))
-                .build());
-        addRenderableWidget(Button.builder(Component.literal("\u00BB"), b -> sendAreaOffset(1))
-                .bounds(leftPos + RANGE_OFFSET_RIGHT_X, topPos + RANGE_ROW_Y, BTN, BTN)
-                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.collecting_crate.offset_right")))
+        rangePlusButton = addRenderableWidget(Button.builder(Component.literal("+"), b -> sendRange(rangeStep()))
+                .bounds(leftPos + SHOW_BTN_X - BTN - ROW_BTN_GAP, topPos + RANGE_ROW_Y, BTN, BTN)
+                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.nullifier.tooltip.range_plus")))
                 .build());
 
         showingArea = menu.isShowAreaEnabled();
@@ -137,9 +132,6 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
     @Override
     public void containerTick() {
         super.containerTick();
-        if (rangeButton != null) {
-            rangeButton.setMessage(rangeButtonLabel());
-        }
         boolean nowShowing = menu.isShowAreaEnabled();
         if (nowShowing != showingArea) {
             showingArea = nowShowing;
@@ -183,6 +175,23 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
                 menu.getRange() + " / " + menu.getMaxRange());
     }
 
+    /** Step for the range +/- buttons: Shift+click = clamp to max/min, Ctrl/Alt = step 10, plain = 1. */
+    private int rangeStep() {
+        if (isShiftDownNow()) {
+            return Integer.MAX_VALUE; // Sentinel: server clamps current + delta to max/min bounds.
+        }
+        return isCtrlOrAltDownNow() ? 10 : 1;
+    }
+
+    /** True if the mouse is over the center range label area (between the - and + buttons). */
+    private boolean isOverRangeLabel(double mouseX, double mouseY) {
+        int labelX = leftPos + RANGE_INNER_X + BTN + ROW_BTN_GAP;
+        int labelY = topPos + RANGE_ROW_Y;
+        int labelW = RANGE_INNER_WIDTH - (BTN + ROW_BTN_GAP) * 2;
+        return mouseX >= labelX && mouseX < labelX + labelW
+                && mouseY >= labelY && mouseY < labelY + BTN;
+    }
+
     private boolean isShiftDownNow() {
         if (minecraft == null) {
             return false;
@@ -207,7 +216,18 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        if (rangeButton != null && rangeButton.isMouseOver(mouseX, mouseY)) {
+        // Range +/- buttons: left click = step toward max, right click = step toward min.
+        if (rangePlusButton != null && rangePlusButton.isMouseOver(mouseX, mouseY)
+                && (event.button() == 0 || event.button() == 1)) {
+            sendRange(event.button() == 0 ? rangeStep() : -rangeStep());
+            return true;
+        }
+        if (rangeMinusButton != null && rangeMinusButton.isMouseOver(mouseX, mouseY)
+                && (event.button() == 0 || event.button() == 1)) {
+            sendRange(event.button() == 0 ? -rangeStep() : rangeStep());
+            return true;
+        }
+        if (isOverRangeLabel(mouseX, mouseY)) {
             boolean shift = isShiftDownNow();
             boolean step10 = !shift && isCtrlOrAltDownNow();
             int range = menu.getRange();
@@ -243,13 +263,6 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
             return;
         }
         ClientPacketDistributor.sendToServer(new NullifierRangeC2SPacket(menu.getSyncedBlockPos(), delta));
-    }
-
-    private void sendAreaOffset(int delta) {
-        if (delta == 0) {
-            return;
-        }
-        ClientPacketDistributor.sendToServer(new NullifierAreaOffsetC2SPacket(menu.getSyncedBlockPos(), delta));
     }
 
     private void cycleRedstoneMode(boolean backward) {
@@ -386,15 +399,15 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
         return menu.getRedstoneModeGui() == 3 ? REDSTONE_GUI : null;
     }
 
-    private static Component nullifierRedstoneTooltip(int mode) {
-        Component primary = switch (mode) {
-            case 0 -> Component.translatable("gui.iska_utils.generic.redstone_mode.none");
-            case 1 -> Component.translatable("gui.iska_utils.generic.redstone_mode.disabled");
-            case 2 -> Component.translatable("gui.iska_utils.generic.redstone_mode.low");
-            case 3 -> Component.translatable("gui.iska_utils.generic.redstone_mode.high");
-            default -> Component.literal("Unknown mode");
+    private static List<Component> nullifierRedstoneTooltip(int mode) {
+        int shown = switch (mode) {
+            case 0 -> 0; // Ignore
+            case 1 -> 4; // Disabled
+            case 2 -> 1; // Low
+            case 3 -> 2; // High (redstone_gui.png overlay)
+            default -> 0;
         };
-        return MachineGuiButtons.withCycleHint(primary);
+        return MachineGuiButtons.redstoneTooltipLines(shown, true);
     }
 
     @Override
@@ -448,6 +461,13 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
         };
         Component titleText = Component.translatable(titleKey);
         graphics.text(font, titleText, (imageWidth - font.width(titleText)) / 2, 8, GuiTextColors.TITLE, false);
+
+        // Center range label drawn as a plain string between the - and + buttons (no widget).
+        Component rangeLabel = rangeButtonLabel();
+        int rangeRowY = RANGE_ROW_Y + (BTN - font.lineHeight) / 2 + 1;
+        int rangeLabelX = RANGE_INNER_X + BTN + ROW_BTN_GAP
+                + (RANGE_INNER_WIDTH - (BTN + ROW_BTN_GAP) * 2 - font.width(rangeLabel)) / 2;
+        graphics.text(font, rangeLabel, rangeLabelX, rangeRowY, GuiTextColors.TITLE, false);
     }
 
     @Override
@@ -489,11 +509,14 @@ public class NullifierScreen extends AbstractContainerScreen<NullifierMenu> {
 
     private void renderButtonTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (redstoneModeButton != null && redstoneModeButton.isMouseOver(mouseX, mouseY)) {
-            renderButtonTooltip(graphics, mouseX, mouseY, nullifierRedstoneTooltip(menu.getRedstoneModeGui()), true);
+            MachineGuiButtons.renderTooltipLines(
+                    graphics, font, mouseX, mouseY,
+                    MachineGuiButtons.withCycleHintLines(nullifierRedstoneTooltip(menu.getRedstoneModeGui())));
         }
         if (targetModeButton != null && targetModeButton.isMouseOver(mouseX, mouseY)) {
             renderButtonTooltip(graphics, mouseX, mouseY, nullifierTargetTooltip(menu.getTargetModeId()), true);
         }
+        // Range +/- buttons tooltip comes from the widget's own Tooltip (set in init).
     }
 
     private void renderButtonTooltip(

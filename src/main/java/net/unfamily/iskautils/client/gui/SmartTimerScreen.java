@@ -265,9 +265,9 @@ public class SmartTimerScreen extends AbstractContainerScreen<SmartTimerMenu> {
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         if (redstoneModeButton != null && redstoneModeButton.isMouseOver(mouseX, mouseY)) {
-            MachineGuiButtons.renderTooltipLine(
+            MachineGuiButtons.renderTooltipLines(
                     guiGraphics, font, mouseX, mouseY,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false));
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), false));
         }
     }
     

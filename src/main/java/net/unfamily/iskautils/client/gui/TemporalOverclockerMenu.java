@@ -16,6 +16,7 @@ import net.unfamily.iskautils.block.ModBlocks;
 import net.unfamily.iskautils.block.entity.TemporalOverclockerBlockEntity;
 import net.unfamily.iskautils.item.ModItems;
 import net.unfamily.iskautils.util.AncientTableFuel;
+import net.unfamily.iskautils.util.EntropyCharges;
 
 /**
  * Menu for the Temporal Overclocker
@@ -52,8 +53,8 @@ public class TemporalOverclockerMenu extends AbstractContainerMenu {
     public static final int GUI_WIDTH = 200;
     public static final int GUI_HEIGHT = 260;
 
-    public static final int UPGRADE_SLOT_X = 24;
-    public static final int FUEL_SLOT_X = 158;
+    public static final int UPGRADE_SLOT_X = 14;
+    public static final int FUEL_SLOT_X = 168;
 
     public static final int ENERGY_BAR_HEIGHT = 32;
     public static final int SIDE_BUTTON_SIZE = 16;
@@ -71,14 +72,14 @@ public class TemporalOverclockerMenu extends AbstractContainerMenu {
             LINKED_ENTRIES_START_Y + LINKED_ENTRIES_VISIBLE * LINKED_ENTRY_HEIGHT + ACCELERATION_BUTTON_GAP;
     public static final int ACCELERATION_BUTTON_HEIGHT = 20;
     public static final int ACCELERATION_BUTTON_WIDTH = 100;
-    /** Narrow Show under Overclock; both sit just below the entry list. */
+    /** Narrow Show under Overclock, centered on the GUI. */
     public static final int PREVIEW_BUTTON_GAP = 1;
     public static final int PREVIEW_BUTTON_HEIGHT = 12;
     public static final int PREVIEW_BUTTON_WIDTH = 40;
     public static final int PREVIEW_BUTTON_Y =
             ACCELERATION_BUTTON_Y + ACCELERATION_BUTTON_HEIGHT + PREVIEW_BUTTON_GAP;
-    public static final int PREVIEW_BUTTON_X_OFFSET =
-            (ACCELERATION_BUTTON_WIDTH - PREVIEW_BUTTON_WIDTH) / 2;
+    public static final int PREVIEW_BUTTON_X_OFFSET = 0;
+    public static final int PREVIEW_BUTTON_X = (GUI_WIDTH - PREVIEW_BUTTON_WIDTH) / 2;
     /** Vertically centered with the overclock button row. */
     public static final int ENTROPY_ROW_Y =
             ACCELERATION_BUTTON_Y + (ACCELERATION_BUTTON_HEIGHT - SLOT_SIZE) / 2;
@@ -365,10 +366,12 @@ public class TemporalOverclockerMenu extends AbstractContainerMenu {
         return this.containerData.get(ACCELERATION_FACTOR_INDEX);
     }
 
+    /**
+     * Depowered only when the factor exceeds the base max AND the entropy reserve is gone
+     * (no stored charge AND no entropy fuel). Reads synced {@code containerData} instead of the
+     * client BlockEntity, whose fields are stale until the first sync tick.
+     */
     public boolean isAccelerationDepowered() {
-        if (blockEntity != null) {
-            return blockEntity.isAccelerationDepowered();
-        }
         int factor = getAccelerationFactor();
         if (factor <= Config.temporalOverclockerAccelerationFactorMax) {
             return false;
@@ -379,10 +382,15 @@ public class TemporalOverclockerMenu extends AbstractContainerMenu {
         if (Config.entropicClockEntropyPerTick <= 0) {
             return false;
         }
-        if (getStoredEntropy() >= Config.entropicClockEntropyPerTick) {
-            return false;
+        return !hasEntropyReserve();
+    }
+
+    /** True when at least one drop's charge is stored OR entropy fuel is present in the slot. */
+    public boolean hasEntropyReserve() {
+        if (getStoredEntropy() >= EntropyCharges.chargePerDrop()) {
+            return true;
         }
-        return !AncientTableFuel.isEntropyFuel(getSlot(FUEL_SLOT_INDEX).getItem());
+        return AncientTableFuel.isEntropyFuel(getSlot(FUEL_SLOT_INDEX).getItem());
     }
 
     public int getStoredEntropy() {

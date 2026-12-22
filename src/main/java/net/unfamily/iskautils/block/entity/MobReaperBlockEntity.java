@@ -501,7 +501,9 @@ public class MobReaperBlockEntity extends BlockEntity implements MenuProvider, n
             return;
         }
 
-        DamageSource damageSource = level.damageSources().source(ModDamageTypes.MOB_REAPER);
+        // Attribute the damage to the FakePlayer so kills count as player kills
+        // (is_player_attack / killed_by_player loot conditions work with FTB-compatible fake player).
+        DamageSource damageSource = level.damageSources().source(ModDamageTypes.MOB_REAPER, fakePlayer);
         if (!weapon.isEmpty() && EnchantmentHelper.hasAnyEnchantments(weapon)) {
             damage = EnchantmentHelper.modifyDamage(level, weapon, target, damageSource, damage);
         }

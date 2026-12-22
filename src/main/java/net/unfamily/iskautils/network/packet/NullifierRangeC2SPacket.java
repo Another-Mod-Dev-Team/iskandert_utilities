@@ -38,9 +38,11 @@ public record NullifierRangeC2SPacket(BlockPos pos, int delta) implements Custom
             var be = level.getBlockEntity(packet.pos());
             if (!(be instanceof INullifierBE nullifier)) return;
             int current = nullifier.getRange();
-            int newRange = Math.max(1, Math.min(current + packet.delta(), nullifier.getMaxRange()));
-            level.playSound(null, packet.pos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3f, 1.0f);
+            // Long math prevents Integer overflow (e.g. current + Integer.MAX_VALUE sentinel wraps negative).
+            long requested = (long) current + (long) packet.delta();
+            int newRange = Math.max(1, (int) Math.min(requested, nullifier.getMaxRange()));
             if (newRange != current) {
+                level.playSound(null, packet.pos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3f, 1.0f);
                 nullifier.setRange(newRange);
                 ((net.minecraft.world.level.block.entity.BlockEntity) nullifier).setChanged();
             }

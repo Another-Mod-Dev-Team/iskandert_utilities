@@ -459,7 +459,7 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
         } else if (visionButton != null && visionButton.isMouseOver(mouseX, mouseY)) {
             renderButtonTooltip(graphics, mouseX, mouseY, flameVisionStateTooltip(), true);
         } else if (redstoneButton != null && redstoneButton.isMouseOver(mouseX, mouseY)) {
-            renderButtonTooltip(graphics, mouseX, mouseY, redstoneStateLine(), true);
+            renderButtonTooltip(graphics, mouseX, mouseY, redstoneStateLines(), true);
         } else if (showAreaButton != null && showAreaButton.isMouseOver(mouseX, mouseY)) {
             renderButtonTooltip(
                     graphics,
@@ -491,11 +491,34 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
             int mouseY,
             Component primary,
             boolean withBack) {
-        List<FormattedCharSequence> lines = withBack
-                ? List.of(
-                primary.getVisualOrderText(),
-                Component.translatable(TOOLTIP_RIGHT_CLICK_BACK).getVisualOrderText())
-                : List.of(primary.getVisualOrderText());
+        List<FormattedCharSequence> lines = new java.util.ArrayList<>();
+        lines.add(primary.getVisualOrderText());
+        if (withBack) {
+            lines.add(Component.translatable(TOOLTIP_RIGHT_CLICK_BACK).getVisualOrderText());
+        }
+        graphics.setTooltipForNextFrame(
+                font,
+                lines,
+                DefaultTooltipPositioner.INSTANCE,
+                mouseX,
+                mouseY,
+                true);
+    }
+
+    /** Renders a pre-split line list (e.g. redstone mode lines); other buttons keep the single-line path. */
+    private void renderButtonTooltip(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY,
+            List<Component> primaryLines,
+            boolean withBack) {
+        List<FormattedCharSequence> lines = new java.util.ArrayList<>();
+        for (Component line : primaryLines) {
+            lines.add(line.getVisualOrderText());
+        }
+        if (withBack) {
+            lines.add(Component.translatable(TOOLTIP_RIGHT_CLICK_BACK).getVisualOrderText());
+        }
         graphics.setTooltipForNextFrame(
                 font,
                 lines,
@@ -571,17 +594,18 @@ public class BlazingAltarScreen extends AbstractContainerScreen<BlazingAltarMenu
         };
     }
 
-    private MutableComponent redstoneStateLine() {
+    private List<Component> redstoneStateLines() {
         int redstoneMode = menu.getRedstoneMode();
         if (redstoneMode == 3) {
             redstoneMode = 4;
         }
-        return Component.translatable(switch (redstoneMode) {
-            case 0 -> "gui.iska_utils.generic.redstone_mode.none";
-            case 1 -> "gui.iska_utils.generic.redstone_mode.low";
-            case 2 -> "gui.iska_utils.generic.redstone_mode.high";
-            case 4 -> "gui.iska_utils.generic.redstone_mode.disabled";
-            default -> "gui.iska_utils.generic.redstone_mode.none";
-        });
+        int shown = switch (redstoneMode) {
+            case 0 -> 0; // Ignore
+            case 1 -> 1; // Low
+            case 2 -> 2; // High (redstone_gui.png overlay)
+            case 4 -> 4; // Disabled
+            default -> 0;
+        };
+        return MachineGuiButtons.redstoneTooltipLines(shown, true);
     }
 }

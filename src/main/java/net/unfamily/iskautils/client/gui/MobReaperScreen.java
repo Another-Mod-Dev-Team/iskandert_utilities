@@ -176,9 +176,9 @@ public class MobReaperScreen extends AbstractContainerScreen<MobReaperMenu> {
 
     private void renderButtonTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (redstoneModeButton != null && redstoneModeButton.isMouseOver(mouseX, mouseY)) {
-            MachineGuiButtons.renderTooltipLine(
+            MachineGuiButtons.renderTooltipLines(
                     guiGraphics, font, mouseX, mouseY,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false));
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), false));
         } else if (targetTypeButton != null && targetTypeButton.isMouseOver(mouseX, mouseY)) {
             MachineTargetType targetType = MachineTargetType.fromId(menu.getTargetType());
             MachineGuiButtons.renderTooltipLine(

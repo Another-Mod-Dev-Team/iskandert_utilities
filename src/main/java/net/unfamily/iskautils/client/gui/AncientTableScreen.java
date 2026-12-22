@@ -183,9 +183,9 @@ public class AncientTableScreen extends AbstractContainerScreen<AncientTableMenu
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (redstoneModeButton != null && redstoneModeButton.isMouseOver(mouseX, mouseY)) {
-            MachineGuiButtons.renderTooltipLine(
+            MachineGuiButtons.renderTooltipLines(
                     graphics, font, mouseX, mouseY,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), true));
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), true));
         }
     }
 

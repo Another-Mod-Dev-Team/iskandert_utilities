@@ -1,10 +1,12 @@
 package net.unfamily.iskautils.client.gui;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -13,6 +15,7 @@ import net.unfamily.iskautils.block.entity.MobReaperBlockEntity;
 import net.unfamily.iskautils.util.MachineTargetType;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -52,16 +55,41 @@ public final class MachineGuiButtons {
         return displayRedstoneMode(mode, allowPulse) == 2 ? REDSTONE_GUI : null;
     }
 
-    public static Component redstoneTooltip(int mode, boolean allowPulse) {
-        Component primary = switch (displayRedstoneMode(mode, allowPulse)) {
-            case 0 -> Component.translatable("gui.iska_utils.generic.redstone_mode.none");
-            case 1 -> Component.translatable("gui.iska_utils.generic.redstone_mode.low");
-            case 2 -> Component.translatable("gui.iska_utils.generic.redstone_mode.high");
-            case 3 -> Component.translatable("gui.iska_utils.generic.redstone_mode.pulse");
-            case 4 -> Component.translatable("gui.iska_utils.generic.redstone_mode.disabled");
-            default -> Component.literal("Unknown mode");
+    /** Lang key for a redstone mode's display name (e.g. "Low Signal"). */
+    private static String redstoneModeNameKey(int mode) {
+        return switch (mode) {
+            case 0 -> "gui.iska_utils.generic.redstone_mode.none.name";
+            case 1 -> "gui.iska_utils.generic.redstone_mode.low.name";
+            case 2 -> "gui.iska_utils.generic.redstone_mode.high.name";
+            case 3 -> "gui.iska_utils.generic.redstone_mode.pulse.name";
+            case 4 -> "gui.iska_utils.generic.redstone_mode.disabled.name";
+            default -> "gui.iska_utils.generic.redstone_mode.none.name";
         };
-        return withCycleHint(primary);
+    }
+
+    /** Lang key for a redstone mode's one-line description (e.g. "Works only while not powered."). */
+    private static String redstoneModeDescKey(int mode) {
+        return switch (mode) {
+            case 0 -> "gui.iska_utils.generic.redstone_mode.none.desc";
+            case 1 -> "gui.iska_utils.generic.redstone_mode.low.desc";
+            case 2 -> "gui.iska_utils.generic.redstone_mode.high.desc";
+            case 3 -> "gui.iska_utils.generic.redstone_mode.pulse.desc";
+            case 4 -> "gui.iska_utils.generic.redstone_mode.disabled.desc";
+            default -> "gui.iska_utils.generic.redstone_mode.none.desc";
+        };
+    }
+
+    /**
+     * AI-style redstone mode tooltip: title, mode name (yellow), short description (gray).
+     * Only useful info — no layout / key hints.
+     */
+    public static List<Component> redstoneTooltipLines(int mode, boolean allowPulse) {
+        int shown = displayRedstoneMode(mode, allowPulse);
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.iska_utils.generic.redstone_mode.title"));
+        lines.add(Component.translatable(redstoneModeNameKey(shown)).withStyle(ChatFormatting.YELLOW));
+        lines.add(Component.translatable(redstoneModeDescKey(shown)).withStyle(ChatFormatting.GRAY));
+        return lines;
     }
 
     /** Append left=next / right=previous lines used by bidirectional cycle buttons. */
@@ -71,6 +99,128 @@ public final class MachineGuiButtons {
                 .append(Component.translatable("gui.iska_utils.cycle_hint.line1"))
                 .append(Component.literal("\n"))
                 .append(Component.translatable("gui.iska_utils.cycle_hint.line2"));
+    }
+
+    /**
+     * Appends the click hints as extra real lines (one Component per line, styles preserved).
+     * Used by screens that render pre-split line lists.
+     */
+    public static List<Component> withCycleHintLines(List<Component> lines) {
+        List<Component> out = new ArrayList<>(lines);
+        out.add(Component.translatable("gui.iska_utils.cycle_hint.line1").withStyle(ChatFormatting.GRAY));
+        out.add(Component.translatable("gui.iska_utils.cycle_hint.line2").withStyle(ChatFormatting.GRAY));
+        return out;
+    }
+
+    /**
+     * Returns an EditBox hint component styled with light GRAY so empty-field placeholders
+     * stay readable on the light machine GUI background (vanilla draws them dark).
+     */
+    public static Component hintComponent(Component hint) {
+        return hint.copy().withStyle(ChatFormatting.GRAY);
+    }
+
+    /**
+     * AI-style tooltip from lang keys: white title line followed by {@code <hintsBaseKey>.line0 ..}
+     * hint lines in GRAY. Skips untranslated {@code .lineN} keys.
+     */
+    public static List<Component> titleHintLines(String titleKey, String hintsBaseKey, int maxLine) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(titleKey).withStyle(ChatFormatting.WHITE));
+        for (int i = 0; i < maxLine; i++) {
+            String lineKey = hintsBaseKey + ".line" + i;
+            Component line = Component.translatable(lineKey);
+            if (line.getString().equals(lineKey)) {
+                continue; // Untranslated key: skip the line.
+            }
+            lines.add(line.copy().withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
+    }
+
+    /**
+     * Builds a multi-line tooltip from lang keys {@code <base>.line0 .. <base>.line<maxLine-1>}.
+     * Falls back to the base key itself when no {@code .lineN} key is translated.
+     */
+    public static net.minecraft.client.gui.components.Tooltip multiLineLangTooltip(String baseKey, int maxLine) {
+        MutableComponent joined = Component.empty();
+        boolean any = false;
+        for (int i = 0; i < maxLine; i++) {
+            String lineKey = baseKey + ".line" + i;
+            Component line = Component.translatable(lineKey);
+            if (line.getString().equals(lineKey)) {
+                continue; // Untranslated key: skip the line.
+            }
+            if (any) {
+                joined = joined.append(Component.literal("\n"));
+            }
+            joined = joined.append(line);
+            any = true;
+        }
+        if (!any) {
+            return net.minecraft.client.gui.components.Tooltip.create(Component.translatable(baseKey));
+        }
+        return net.minecraft.client.gui.components.Tooltip.create(joined);
+    }
+
+    /**
+     * Splits a multi-line component into per-line components, so tooltips can be drawn
+     * with the screen's multi-line tooltip path (real separate lines instead of a visible "\n").
+     * Also splits embedded "\n" inside translated strings (covers legacy lang entries).
+     */
+    public static List<Component> splitTooltipLines(Component tooltip) {
+        List<Component> lines = new ArrayList<>();
+        for (Component sibling : flattenSiblings(tooltip)) {
+            String text = sibling.getString();
+            if (text.indexOf('\n') < 0) {
+                lines.add(sibling);
+                continue;
+            }
+            String[] parts = text.split("\n", -1);
+            for (String part : parts) {
+                MutableComponent line = Component.literal(part);
+                if (sibling.getStyle() != null && !sibling.getStyle().isEmpty()) {
+                    line = line.withStyle(sibling.getStyle());
+                }
+                lines.add(line);
+            }
+        }
+        // Trim leading/trailing empty lines produced by joiner newlines.
+        while (!lines.isEmpty() && lines.get(0).getString().isEmpty()) lines.remove(0);
+        while (!lines.isEmpty() && lines.get(lines.size() - 1).getString().isEmpty()) lines.remove(lines.size() - 1);
+        return lines;
+    }
+
+    private static List<Component> flattenSiblings(Component root) {
+        List<Component> out = new ArrayList<>();
+        collectSiblings(root, out);
+        return out;
+    }
+
+    private static void collectSiblings(Component node, List<Component> out) {
+        // Own text only: re-create the node without siblings so getString() does not
+        // concatenate children (which the old code then visited again -> duplicated lines).
+        String text = net.minecraft.network.chat.MutableComponent.create(node.getContents()).getString();
+        boolean hasChildren = !node.getSiblings().isEmpty();
+        if (text.indexOf('\n') >= 0) {
+            // Split literal newline joiners into separate components.
+            String[] parts = text.split("\n", -1);
+            for (String part : parts) {
+                if (!part.isEmpty()) {
+                    out.add(Component.literal(part).withStyle(node.getStyle()));
+                }
+            }
+            // Newline-bearing nodes carry their whole text; nothing else to walk on this node.
+            if (!hasChildren) {
+                return;
+            }
+        } else if (!text.isEmpty()) {
+            // Node with children: emit its own text as a literal so children are not doubled.
+            out.add(hasChildren ? Component.literal(text).withStyle(node.getStyle()) : node);
+        }
+        for (Component child : node.getSiblings()) {
+            collectSiblings(child, out);
+        }
     }
 
     public static ItemIconButton redstoneIconButton(
@@ -139,9 +289,31 @@ public final class MachineGuiButtons {
 
     public static void renderTooltipLine(
             GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY, Component line) {
+        // Split multi-line components into real separate lines (avoids visible "\n").
+        List<net.minecraft.util.FormattedCharSequence> lines =
+                splitTooltipLines(line).stream()
+                        .map(Component::getVisualOrderText)
+                        .collect(java.util.stream.Collectors.toList());
         graphics.setTooltipForNextFrame(
                 font,
-                List.of(line.getVisualOrderText()),
+                lines,
+                DefaultTooltipPositioner.INSTANCE,
+                mouseX,
+                mouseY,
+                true);
+    }
+
+    /**
+     * Renders a list of pre-split tooltip lines (e.g. {@link #redstoneTooltipLines}).
+     * Each component becomes one real tooltip line, preserving per-line styles.
+     */
+    public static void renderTooltipLines(
+            GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY, List<Component> lines) {
+        List<net.minecraft.util.FormattedCharSequence> sequences =
+                lines.stream().map(Component::getVisualOrderText).collect(java.util.stream.Collectors.toList());
+        graphics.setTooltipForNextFrame(
+                font,
+                sequences,
                 DefaultTooltipPositioner.INSTANCE,
                 mouseX,
                 mouseY,

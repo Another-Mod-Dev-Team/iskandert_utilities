@@ -40,6 +40,8 @@ import net.unfamily.iskautils.item.ModItems;
 import net.unfamily.iskautils.util.CollectingCrateAreaLogic;
 import net.unfamily.iskautils.util.CollectingCrateMode;
 import net.unfamily.iskautils.util.ExperienceFluidMath;
+import net.unfamily.iskautils.util.ModLogger;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 import net.unfamily.iskautils.util.BlockCraftOwner;
@@ -82,6 +84,9 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
     private int sizeHeight = 4;
     private int sizeDepth = 4;
     private boolean previewEnabled = false;
+
+    /** Debug logger for fluid container interactions (gated by dev logging config). */
+    private static final ModLogger CRATE_LOGGER = ModLogger.of(CollectingCrateBlockEntity.class);
 
     private final ItemStackHandler storageHandler;
     private final ItemStackHandler moduleHandler;
@@ -153,16 +158,31 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
             int amount = itemHandler.getAmountAsInt(slot);
             if (!resource.isEmpty() && amount > 0) {
                 FluidStack inItem = resource.toStack(amount);
+                if (Config.collectingCrateDebugLogging) {
+                    CRATE_LOGGER.unwrap().info(
+                            "[CollectingCrate] item fluid={} amount={} tagOk={} canAccept={} bufferSpace={}",
+                            BuiltInRegistries.FLUID.getKey(inItem.getFluid()),
+                            amount,
+                            inItem.getFluid().is(EXPERIENCE_FLUID_TAG),
+                            canAcceptInsertionBufferFill(),
+                            insertionBufferTank.getSpace());
+                }
                 int accepted = insertionBufferTank.fill(inItem, IFluidHandler.FluidAction.SIMULATE);
                 if (accepted > 0) {
                     try (net.neoforged.neoforge.transfer.transaction.Transaction transaction =
                                  net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
                         int extracted = itemHandler.extract(slot, resource, accepted, transaction);
                         if (extracted <= 0) {
+                            if (Config.collectingCrateDebugLogging) {
+                                CRATE_LOGGER.unwrap().info("[CollectingCrate] extract failed in transaction (slot={})", slot);
+                            }
                             return false;
                         }
                         int filled = insertionBufferTank.fill(resource.toStack(extracted), IFluidHandler.FluidAction.EXECUTE);
                         if (filled != extracted) {
+                            if (Config.collectingCrateDebugLogging) {
+                                CRATE_LOGGER.unwrap().info("[CollectingCrate] fill mismatch: extracted={} filled={}", extracted, filled);
+                            }
                             insertionBufferTank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
                             return false;
                         }
@@ -171,6 +191,8 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
                     resource.getFluid().getPickupSound().ifPresent(player::playSound);
                     setChanged();
                     return true;
+                } else if (Config.collectingCrateDebugLogging) {
+                    CRATE_LOGGER.unwrap().info("[CollectingCrate] fill simulated 0 (tank invalid or full)");
                 }
                 return false;
             }
@@ -790,7 +812,10 @@ public class CollectingCrateBlockEntity extends BlockEntity implements MenuProvi
             if (!canAcceptInsertionBufferFill()) {
                 return false;
             }
-            return stack.getFluid().is(EXPERIENCE_FLUID_TAG);
+            // Accept own experience fluid explicitly (tag lookup can fail in edge cases),
+            // plus any fluid in the c:experience tag (other mods' XP fluids).
+            return stack.getFluid() == ModFluids.CONDENSED_KNOWLEDGE.getSource()
+                    || stack.getFluid().is(EXPERIENCE_FLUID_TAG);
         }
 
         @Override

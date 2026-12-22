@@ -38,6 +38,8 @@ public class SoundMufflerFilterScreen extends AbstractContainerScreen<SoundMuffl
     private static final int GUI_HEIGHT = 180;
     private static final int ENTRY_WIDTH = 200;
     private static final int ENTRY_HEIGHT = 12;
+    /** Optical vertical centering: entries are 12px tall and font lines 9px; pushes text 2px lower. */
+    private static final int ENTRY_TEXT_Y_OFFSET = 2;
     /** Entry texture is 200x12 (no stretch) */
     private static final int ENTRY_TEX_WIDTH = 200;
     private static final int ENTRY_TEX_HEIGHT = 12;
@@ -150,6 +152,7 @@ public class SoundMufflerFilterScreen extends AbstractContainerScreen<SoundMuffl
         String lower = q.toLowerCase(Locale.ROOT).trim();
         filteredEntries.clear();
 
+        // Recent sounds section is always shown above the global list.
         List<String> recentMatching = new ArrayList<>();
         for (String id : RecentSoundsClient.copyRecent()) {
             if (matchesQuery(id, lower) || matchesQuery(namespaceOf(id), lower)) {
@@ -218,7 +221,7 @@ public class SoundMufflerFilterScreen extends AbstractContainerScreen<SoundMuffl
                 Component.translatable("gui.iska_utils.sound_muffler.search"));
         searchBox.setMaxLength(256);
         searchBox.setBordered(true);
-        searchBox.setHint(Component.translatable("gui.iska_utils.sound_muffler.search_hint"));
+        searchBox.setHint(MachineGuiButtons.hintComponent(Component.translatable("gui.iska_utils.sound_muffler.search_hint")));
         searchBox.setResponder(s -> applySearchFilter());
         addRenderableWidget(searchBox);
         loadSoundIds();
@@ -423,7 +426,7 @@ public class SoundMufflerFilterScreen extends AbstractContainerScreen<SoundMuffl
             int maxW = ENTRY_WIDTH - 8 - (entry.selectable() ? MachineGuiButtons.DOT_SIZE + 6 : 0);
             String display = font.plainSubstrByWidth(displayRaw, maxW);
             if (display.length() < displayRaw.length()) display = display + "..";
-            guiGraphics.text(font, Component.literal(display), entryX + 4, entryY + (ENTRY_HEIGHT - font.lineHeight) / 2, color, false);
+            guiGraphics.text(font, Component.literal(display), entryX + 4, entryY + (ENTRY_HEIGHT - font.lineHeight) / 2 + ENTRY_TEXT_Y_OFFSET, color, false);
         }
     }
 

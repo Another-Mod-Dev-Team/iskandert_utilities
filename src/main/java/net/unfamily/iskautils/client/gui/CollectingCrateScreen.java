@@ -454,8 +454,8 @@ public class CollectingCrateScreen extends AbstractContainerScreen<CollectingCra
                     MachineGuiButtons.withCycleHint(Component.translatable(
                             "gui.iska_utils.collecting_crate.mode." + mode.name().toLowerCase())));
         } else if (redstoneButton != null && redstoneButton.isMouseOver(mouseX, mouseY)) {
-            MachineGuiButtons.renderTooltipLine(guiGraphics, font, mouseX, mouseY,
-                    MachineGuiButtons.redstoneTooltip(menu.getRedstoneMode(), false));
+            MachineGuiButtons.renderTooltipLines(guiGraphics, font, mouseX, mouseY,
+                    MachineGuiButtons.redstoneTooltipLines(menu.getRedstoneMode(), false));
         }
     }
 

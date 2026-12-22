@@ -1239,7 +1239,10 @@ public class ShopEditScreen extends AbstractContainerScreen<ShopEditMenu> implem
         boolean free = draftEntry.free;
         boolean tag = resource.startsWith("#");
         if (tag && (buy > 0 || free)) {
-            return Component.translatable("gui.iska_utils.shop_edit.warn.tag_buy");
+            return Component.empty()
+                    .append(Component.translatable("gui.iska_utils.shop_edit.warn.tag_buy.line0"))
+                    .append("\n")
+                    .append(Component.translatable("gui.iska_utils.shop_edit.warn.tag_buy.line1"));
         }
         if (!free && buy <= 0 && sell <= 0) {
             return Component.translatable("gui.iska_utils.shop_edit.warn.no_trade");
