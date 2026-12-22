@@ -53,8 +53,10 @@ public class TemporalOverclockerMenu extends AbstractContainerMenu {
     public static final int GUI_WIDTH = 200;
     public static final int GUI_HEIGHT = 260;
 
-    public static final int UPGRADE_SLOT_X = 14;
-    public static final int FUEL_SLOT_X = 168;
+    /** Aligned with the left edge of the persistent-mode side button (x = 7) so the +/- row stays clear. */
+    public static final int UPGRADE_SLOT_X = 7;
+    /** Mirrored on the right edge so the +/- row stays clear of both machine slots. */
+    public static final int FUEL_SLOT_X = GUI_WIDTH - UPGRADE_SLOT_X - SLOT_SIZE;
 
     public static final int ENERGY_BAR_HEIGHT = 32;
     public static final int SIDE_BUTTON_SIZE = 16;
