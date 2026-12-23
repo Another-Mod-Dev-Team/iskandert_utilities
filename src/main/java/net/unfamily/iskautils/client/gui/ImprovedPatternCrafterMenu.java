@@ -1,5 +1,6 @@
 package net.unfamily.iskautils.client.gui;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 import net.unfamily.iskautils.block.entity.ImprovedPatternCrafterBlockEntity;
 import net.unfamily.iskautils.integration.anotherdynamics.AnotherDynamicsCompat;
 import net.unfamily.iskautils.integration.anotherdynamics.DeepDrawerSettingsCopierLogic;
@@ -257,7 +259,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     }
 
     private int getContainerDataSize() {
-        return getDataAutoclearVariablesIndex() + 1;
+        return getDataActiveOutputPagesIndex() + 1;
     }
 
     private int getDataMaxEnergyIndex() { return getDataEnergyStoredIndex() + 1; }
@@ -271,6 +273,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     private int getDataOutputPageIndex() { return getDataFilterPageIndex() + 3; }
     private int getDataToolSafeguardIndex() { return getDataFilterPageIndex() + 4; }
     private int getDataAutoclearVariablesIndex() { return getDataToolSafeguardIndex() + 1; }
+    private int getDataActiveOutputPagesIndex() { return getDataAutoclearVariablesIndex() + 1; }
 
     private final ImprovedPatternCrafterBlockEntity blockEntity;
     private final ContainerData patternContainerData;
@@ -278,11 +281,37 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     /**
      * Client-side constructor - reads BlockPos from network buffer.
      * Uses SimpleContainerData so synced values from server are stored correctly.
+     * The buffer may be null when a spectator opens the menu (no openMenu extra data):
+     * in that case the position is resolved from the block the player is looking at.
      */
-    public ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(containerId, playerInventory,
-                playerInventory.player.level().getBlockEntity(extraData.readBlockPos()),
-                true);
+    public ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, @Nullable FriendlyByteBuf extraData) {
+        this(containerId, playerInventory, resolveClientBlockEntity(playerInventory, extraData), true);
+    }
+
+    /**
+     * Resolves the target block entity on the client. With a null buffer (spectator open)
+     * the looked-at block is picked and its block entity loaded; fails fast otherwise.
+     */
+    private static BlockEntity resolveClientBlockEntity(Inventory playerInventory, @Nullable FriendlyByteBuf extraData) {
+        var level = playerInventory.player.level();
+        BlockPos pos;
+        if (extraData != null) {
+            pos = extraData.readBlockPos();
+        } else {
+            net.minecraft.world.phys.HitResult hit = playerInventory.player.pick(6.0D, 0.0F, false);
+            if (!(hit instanceof net.minecraft.world.phys.BlockHitResult blockHit)
+                    || blockHit.getBlockPos() == null) {
+                throw new IllegalStateException(
+                        "ImprovedPatternCrafterMenu: cannot resolve target block (no extra data and no block in sight)");
+            }
+            pos = blockHit.getBlockPos();
+        }
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be == null) {
+            throw new IllegalStateException(
+                    "ImprovedPatternCrafterMenu: no block entity at resolved position " + pos);
+        }
+        return be;
     }
 
     /**
@@ -336,6 +365,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
                 final int dataOutputPage = getDataOutputPageIndex();
                 final int dataToolSafeguard = getDataToolSafeguardIndex();
                 final int dataAutoclearVariables = getDataAutoclearVariablesIndex();
+                final int dataActiveOutputPages = getDataActiveOutputPagesIndex();
                 this.patternContainerData = new ContainerData() {
                     @Override
                     public int get(int index) {
@@ -353,6 +383,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
                         if (index == dataOutputPage) return pcbe.getGuiOutputPage();
                         if (index == dataToolSafeguard) return pcbe.isToolSafeguardEnabled() ? 1 : 0;
                         if (index == dataAutoclearVariables) return pcbe.isAutoclearVariables() ? 1 : 0;
+                        if (index == dataActiveOutputPages) return pcbe.getActiveOutputPages();
                         if (index >= DATA_FILTER_LETTERS_START && index < dataEnergy) {
                             return pcbe.getFilterLetter(index - DATA_FILTER_LETTERS_START);
                         }
@@ -486,6 +517,16 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
 
     public boolean isAutoclearVariablesEnabled() {
         return patternContainerData.get(getDataAutoclearVariablesIndex()) != 0;
+    }
+
+    /** Number of active output pages (1..5): crafting inserts only into active pages. */
+    public int getSyncedActiveOutputPages() {
+        return patternContainerData.get(getDataActiveOutputPagesIndex());
+    }
+
+    /** True when the output slot at the given page (0-based) is beyond the active pages (dimmed). */
+    public boolean isOutputPageInactive(int page) {
+        return page >= getSyncedActiveOutputPages();
     }
 
     @Override

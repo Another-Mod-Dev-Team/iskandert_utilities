@@ -79,6 +79,18 @@ Controlla dove vanno i **risultati** del craft:
 | **Res. Eject** | I risultati vanno solo negli slot **output** della macchina. Il craft si ferma se non c'è spazio. |
 | **Res. Keep** | I risultati si fondono prima negli **input**; l'overflow va in output. Si ferma se qualcosa non entra. |
 | **Res. Smart** | Fonde quanto più possibile del risultato negli input; espelle il resto. Si ferma se una parte andrebbe in overflow. |
+| **Res. Less** | Tiene negli input al massimo la quantità richiesta dal **singolo pattern più esigente** per quel tipo di oggetto; tutto ciò che supera la soglia viene espulso in output. Il craft non si blocca mai per il risultato (solo se anche l'output è pieno). |
+
+**Esempio Res. Less**: se il pattern 1 richiede 4 assi, il pattern 2 ne richiede 2 e il pattern 3 ne richiede 8, la macchina tiene al massimo **8 assi** negli input. I risultati craft che porterebbero gli assi oltre 8 vanno dritti negli slot output. Anche gli oggetti inseriti da automazione oltre la soglia vengono espulsi attivamente al tick successivo. I tipi di oggetto non coperti da nessun filtro a lettere hanno soglia 0: vanno sempre in output.
+
+## Pagine output attive
+
+Lo storage output ha **5 pagine** da 9 slot. I tasti **− / +** sopra il navigatore pagine impostano quante pagine sono **attive** (predefinito 1):
+
+- Risultati craft, resti e inserimenti da hopper entrano solo nelle pagine **attive** (prime `activeOutputPages × 9` slot).
+- Quando tutte le pagine attive sono piene, il craft si ferma (e prova il pattern successivo, come da norma).
+- **L'estrazione resta sempre libera da ogni pagina** — tubi e giocatori possono comunque prendere gli oggetti presenti nelle pagine inattive, così nulla resta intrappolato.
+- La GUI resta sfogliabile su tutte le 5 pagine; gli slot delle pagine inattive sono renderizzati **attenuati**.
 
 ## Ingredienti non usati (resti)
 

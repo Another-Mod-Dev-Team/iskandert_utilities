@@ -122,10 +122,10 @@ public class DruidicPodzolBlockEntity extends BlockEntity implements net.unfamil
     }
 
     private void rollNormalCooldown(RandomSource random) {
-        spawnCooldownTicks = DruidicPodzolUtil.rollInclusive(
-                Config.druidicPodzolSpawnIntervalMinTicks,
-                Config.druidicPodzolSpawnIntervalMaxTicks,
-                random);
+        double mult = Math.max(0.1D, Config.druidicPodzolSpawnSpeedMultiplier);
+        int min = (int) Math.max(1, Math.floor(Config.druidicPodzolSpawnIntervalMinTicks / mult));
+        int max = (int) Math.max(min, Math.floor(Config.druidicPodzolSpawnIntervalMaxTicks / mult));
+        spawnCooldownTicks = DruidicPodzolUtil.rollInclusive(min, max, random);
     }
 
     private static boolean trySpawnAtPodzol(ServerLevel level, BlockPos spawnSoil, boolean accelerated) {

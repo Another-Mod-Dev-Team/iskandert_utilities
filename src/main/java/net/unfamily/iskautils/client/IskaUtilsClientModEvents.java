@@ -55,6 +55,11 @@ public final class IskaUtilsClientModEvents {
     }
 
     @SubscribeEvent
+    public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
+        net.unfamily.iskautils.client.renderer.ShadowsMonocleRenderer.register(event);
+    }
+
+    @SubscribeEvent
     public static void registerModelLoaders(ModelEvent.RegisterLoaders event) {
         event.register(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(IskaUtils.MOD_ID, "connected_texture_fallback"),

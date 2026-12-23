@@ -265,6 +265,7 @@ public class ModCreativeModeTabs {
                                 pOutput.accept(ModItems.MINIATURE_TENT.get());
                                 pOutput.accept(ModItems.CALLING_BELL.get());
                                 pOutput.accept(ModItems.REGAL_CUSHION.get());
+                                pOutput.accept(ModItems.SHADOWS_MONOCLE.get());
 
                                 // Delivery-related items (after all artifacts)
                                 if (ArtifactsCompat.isLoaded()) {

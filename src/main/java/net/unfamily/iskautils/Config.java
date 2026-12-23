@@ -883,6 +883,11 @@ public class Config {
             .comment("Maximum ticks between entropic soil spawn attempts (random range).")
             .defineInRange("002_entropic_soil_spawn_interval_max_ticks", 600, 1, 720000);
 
+    private static final ModConfigSpec.DoubleValue ENTROPIC_SOIL_SPAWN_SPEED_MULTIPLIER = BUILDER
+            .comment("Spawn speed multiplier for natural slow spawns: intervals are divided by this value (1.3 = 30% faster).",
+                    "Redstone accelerated spawns are not affected.")
+            .defineInRange("002b_entropic_soil_spawn_speed_multiplier", 1.3D, 0.1D, 100.0D);
+
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ENTROPIC_SOIL_SPAWN_ALLOW = BUILDER
             .comment("Extra allow entries merged with biome spawn tables (does not restrict other biome mobs).",
                     "Deny list always wins. Format: biome_or_#tag;entity_id",
@@ -982,6 +987,11 @@ public class Config {
     private static final ModConfigSpec.IntValue DRUIDIC_PODZOL_SPAWN_INTERVAL_MAX = BUILDER
             .comment("Maximum ticks between druidic podzol spawn attempts (random range).")
             .defineInRange("152_druidic_podzol_spawn_interval_max_ticks", 600, 1, 720000);
+
+    private static final ModConfigSpec.DoubleValue DRUIDIC_PODZOL_SPAWN_SPEED_MULTIPLIER = BUILDER
+            .comment("Spawn speed multiplier for natural slow spawns: intervals are divided by this value (1.3 = 30% faster).",
+                    "Redstone accelerated spawns are not affected.")
+            .defineInRange("152b_druidic_podzol_spawn_speed_multiplier", 1.3D, 0.1D, 100.0D);
 
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> DRUIDIC_PODZOL_SPAWN_ALLOW = BUILDER
             .comment("Extra allow entries merged with biome animal spawn tables. Deny list always wins.",
@@ -1226,6 +1236,19 @@ public class Config {
             .comment("Recharge time in ticks for the Regal Cushion (20 ticks = 1 second).",
                     "The cushion negates the first damage taken while charged; any damage taken restarts the recharge.")
             .defineInRange("557_regal_cushion_cooldown_ticks", 600, 1, Integer.MAX_VALUE);
+
+    private static final ModConfigSpec.IntValue REGAL_CUSHION_WELL_RESTED_TICKS = BUILDER
+            .comment("Duration in ticks of the 'Well Rested' effect granted after sleeping with a Regal Cushion equipped (20 ticks = 1 second).")
+            .defineInRange("557b_regal_cushion_well_rested_ticks", 6000, 1, Integer.MAX_VALUE);
+
+    private static final ModConfigSpec.IntValue REGAL_CUSHION_FAST_SLEEP_TICKS = BUILDER
+            .comment("Ticks needed to fall asleep with a Regal Cushion equipped (vanilla is ~100; 5 = fast sleep).")
+            .defineInRange("557c_regal_cushion_fast_sleep_ticks", 5, 1, 100);
+
+    private static final ModConfigSpec.IntValue SHADOWS_MONOCLE_GRACE_TICKS = BUILDER
+            .comment("Ticks without taking any damage required to recharge the Shadow's Monocle after it negates lethal damage (20 ticks = 1 second).",
+                    "Any damage taken resets the grace timer.")
+            .defineInRange("558_shadows_monocle_grace_ticks", 600, 1, Integer.MAX_VALUE);
 
     private static final ModConfigSpec.DoubleValue ENTROPIC_RING_APOTHEOSIS_HAVEN_MULT = BUILDER
             .comment("Entropic Ring damage multiplier at Apotheosis WorldTier Haven.")
@@ -2464,6 +2487,9 @@ public class Config {
     public static int ghostBrazierCastTicks;
     public static int ghostBrazierExitSlowFallingTicks;
     public static int regalCushionCooldownTicks;
+    public static int regalCushionWellRestedTicks;
+    public static int regalCushionFastSleepTicks;
+    public static int shadowsMonocleGraceTicks;
     public static int essenceOfKnowledgeGrateXpPointsPerTick;
     public static int essenceOfKnowledgeGrateMaxXpPointsPerTick;
     public static int essenceOfKnowledgeGrateAccelerationTicks;
@@ -2485,6 +2511,7 @@ public class Config {
     public static boolean entropicSoilSpawnEnabled;
     public static int entropicSoilSpawnIntervalMinTicks;
     public static int entropicSoilSpawnIntervalMaxTicks;
+    public static double entropicSoilSpawnSpeedMultiplier;
     public static java.util.List<String> entropicSoilSpawnAllow;
     public static java.util.List<String> entropicSoilSpawnDeny;
     public static boolean entropicSoilRedstoneAccelEnabled;
@@ -2509,6 +2536,7 @@ public class Config {
     public static boolean druidicPodzolSpawnEnabled;
     public static int druidicPodzolSpawnIntervalMinTicks;
     public static int druidicPodzolSpawnIntervalMaxTicks;
+    public static double druidicPodzolSpawnSpeedMultiplier;
     public static java.util.List<String> druidicPodzolSpawnAllow;
     public static java.util.List<String> druidicPodzolSpawnDeny;
     public static boolean druidicPodzolRedstoneAccelEnabled;
@@ -2899,6 +2927,9 @@ public class Config {
         ghostBrazierCastTicks = GHOST_BRAZIER_CAST_TICKS.get();
         ghostBrazierExitSlowFallingTicks = GHOST_BRAZIER_EXIT_SLOW_FALLING_TICKS.get();
         regalCushionCooldownTicks = REGAL_CUSHION_COOLDOWN_TICKS.get();
+        regalCushionWellRestedTicks = REGAL_CUSHION_WELL_RESTED_TICKS.get();
+        regalCushionFastSleepTicks = REGAL_CUSHION_FAST_SLEEP_TICKS.get();
+        shadowsMonocleGraceTicks = SHADOWS_MONOCLE_GRACE_TICKS.get();
         essenceOfKnowledgeGrateXpPointsPerTick = ESSENCE_OF_KNOWLEDGE_GRATE_XP_POINTS_PER_TICK.get();
         essenceOfKnowledgeGrateMaxXpPointsPerTick = ESSENCE_OF_KNOWLEDGE_GRATE_MAX_XP_POINTS_PER_TICK.get();
         essenceOfKnowledgeGrateAccelerationTicks = ESSENCE_OF_KNOWLEDGE_GRATE_ACCELERATION_TICKS.get();
@@ -3072,6 +3103,7 @@ public class Config {
         entropicSoilSpawnEnabled = ENTROPIC_SOIL_SPAWN_ENABLED.get();
         entropicSoilSpawnIntervalMinTicks = ENTROPIC_SOIL_SPAWN_INTERVAL_MIN.get();
         entropicSoilSpawnIntervalMaxTicks = ENTROPIC_SOIL_SPAWN_INTERVAL_MAX.get();
+        entropicSoilSpawnSpeedMultiplier = Math.max(0.1D, ENTROPIC_SOIL_SPAWN_SPEED_MULTIPLIER.get());
         if (entropicSoilSpawnIntervalMaxTicks < entropicSoilSpawnIntervalMinTicks) {
             entropicSoilSpawnIntervalMaxTicks = entropicSoilSpawnIntervalMinTicks;
         }
@@ -3111,6 +3143,7 @@ public class Config {
         druidicPodzolSpawnEnabled = DRUIDIC_PODZOL_SPAWN_ENABLED.get();
         druidicPodzolSpawnIntervalMinTicks = DRUIDIC_PODZOL_SPAWN_INTERVAL_MIN.get();
         druidicPodzolSpawnIntervalMaxTicks = DRUIDIC_PODZOL_SPAWN_INTERVAL_MAX.get();
+        druidicPodzolSpawnSpeedMultiplier = Math.max(0.1D, DRUIDIC_PODZOL_SPAWN_SPEED_MULTIPLIER.get());
         if (druidicPodzolSpawnIntervalMaxTicks < druidicPodzolSpawnIntervalMinTicks) {
             druidicPodzolSpawnIntervalMaxTicks = druidicPodzolSpawnIntervalMinTicks;
         }

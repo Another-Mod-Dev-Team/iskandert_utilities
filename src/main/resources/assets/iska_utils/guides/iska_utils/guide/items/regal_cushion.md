@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:regal_cushion
 categories:
-  - Artifacts
+    - Artifacts
 ---
 # Regal Cushion
 
@@ -15,9 +15,13 @@ categories:
 
 ## What it does
 
-An **arcane artifact** worn in the **Curios charm slot**. While equipped, it **negates the first damage** you take, then goes on **recharge**.
+An **arcane artifact** that reworks how you **sleep**:
 
-The recharge restarts every time you **take damage** — even damage that was negated by the cushion itself or by another effect. While recharging, the cushion offers no protection.
+- **Fast sleep**: dozing off is **much quicker** than the vanilla wait.
+- **Well Rested**: after a **full sleep** (not an instant wake-up) you receive the **Well Rested** buff for an **extended duration**. While active it **slowly regenerates health** — slightly weaker than the vanilla Regeneration effect.
+- Like all arcane artifacts, it only works while **equipped in its Curios slot** — held in hands or kept in the inventory it has no effect.
+
+The cushion **no longer negates damage**: that protection moved to the <ItemImage id="iska_utils:shadows_monocle" /> **Shadow's Monocle** with new (lethal-only) rules.
 
 ## How to obtain
 

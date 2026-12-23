@@ -29,6 +29,9 @@ public final class ModMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> ETHEREAL_SLOW_FALLING =
             MOB_EFFECTS.register("ethereal_slow_falling", EtherealSlowFallingMobEffect::new);
 
+    public static final DeferredHolder<MobEffect, MobEffect> WELL_RESTED =
+            MOB_EFFECTS.register("well_rested", WellRestedMobEffect::new);
+
     private ModMobEffects() {}
 
     public static void register(IEventBus bus) {

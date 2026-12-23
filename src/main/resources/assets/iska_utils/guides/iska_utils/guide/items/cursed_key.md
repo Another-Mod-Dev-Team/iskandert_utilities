@@ -19,6 +19,6 @@ Use on a **chest** to destroy it and spawn a dormant **Mimic** (requires the **A
 
 ## How to obtain
 
-**Suspicious Delivery** (only when **Artifacts** is installed): replaces the **Drop of Entropy** primitive reward in the same weight slot. Without Artifacts, you still receive **Drop of Entropy** instead.
+**Suspicious Delivery** (only when **Artifacts** is installed): a top-tier outcome in its own right. Without **Artifacts**, the key never enters the reward pool at all — the package rolls normally among the remaining outcomes.
 
 Can be recycled into **Drop of Entropy** at the Factory or in a crafting table, like other delivery artifacts.

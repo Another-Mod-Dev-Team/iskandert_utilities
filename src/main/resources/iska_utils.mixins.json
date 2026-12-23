@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "refmap": "iska_utils.refmap.json",
   "mixins": [
-    "ItemStackMixin"
+    "ItemStackMixin",
+    "PlayerSleepMixin"
   ],
   "minVersion": "0.8"
 }

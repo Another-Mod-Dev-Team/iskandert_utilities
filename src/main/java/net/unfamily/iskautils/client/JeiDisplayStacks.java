@@ -17,6 +17,13 @@ public final class JeiDisplayStacks {
         return stack;
     }
 
+    /** Variant with an explicit stack size, for multi-drop display stacks. */
+    public static ItemStack of(Item item, int count) {
+        ItemStack stack = new ItemStack(item, Math.max(1, count));
+        applyClientDisplay(stack);
+        return stack;
+    }
+
     public static ItemStack copy(ItemStack stack) {
         ItemStack copy = stack.copy();
         applyClientDisplay(copy);

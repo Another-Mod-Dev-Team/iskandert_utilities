@@ -41,4 +41,29 @@ public final class ArtifactBalanceFormat {
         }
         return String.format("%.1f", rounded);
     }
+
+    /** Duration in ticks as a plain minutes string (6000 → "5", 1500 → "1.25"). */
+    public static String minutesFromTicks(int ticks) {
+        double minutes = ticks / 1200.0D;
+        double rounded = Math.round(minutes * 100.0D) / 100.0D;
+        if (Math.abs(rounded - Math.round(rounded)) < 1.0E-6) {
+            return String.valueOf((int) Math.round(rounded));
+        }
+        return String.valueOf(rounded);
+    }
+
+    /**
+     * Duration in ticks as a translatable component: whole-minute multiples use
+     * {@code util.iska_utils.time.minutes}, anything else seconds
+     * ({@code util.iska_utils.time.seconds}). E.g. 600 → "30 seconds",
+     * 3600 → "3 minutes".
+     */
+    public static net.minecraft.network.chat.Component durationFromTicks(int ticks) {
+        if (ticks > 0 && ticks % 1200 == 0) {
+            return net.minecraft.network.chat.Component.translatable(
+                    "util.iska_utils.time.minutes", minutesFromTicks(ticks));
+        }
+        return net.minecraft.network.chat.Component.translatable(
+                "util.iska_utils.time.seconds", String.valueOf(ticks / 20));
+    }
 }

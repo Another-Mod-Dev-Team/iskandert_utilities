@@ -21,6 +21,7 @@ Use <ItemImage id="iska_utils:entropic_agglomeration" /> **Entropic Agglomeratio
 - **Light** (sky or block light) turns entropic soil into **Entropic Dirt** (dirt does not spread onto vanilla blocks).
 - In **darkness**, **each** soil block runs its own spawn timer. Very tough mobs are skipped. Spawned mobs gain **Entropic Empowerment**.
 - **Redstone** on a **connected patch** (one clock on the edge is enough) switches every block in that patch to fast spawn timers (like Mob Grinding Utils dreadful dirt): each valid tile tries on its own **20–60 tick** cooldown (max **8** hostiles nearby per block). Neighbor updates refresh the patch flag and can trigger an immediate attempt.
+- The natural (darkness) spawn timer is **tunable**: a config multiplier speeds up the base interval for faster farms (redstone accelerated spawns are not affected).
 
 ## Natural spread
 

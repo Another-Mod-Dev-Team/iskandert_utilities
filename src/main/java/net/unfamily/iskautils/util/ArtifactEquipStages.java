@@ -37,6 +37,7 @@ public final class ArtifactEquipStages {
     public static final String CLASSIC_CHRISTMAS_BAUBLE = "iska_utils_internal-classic_christmas_bauble_equip";
     public static final String GREEDY_CHRISTMAS_BAUBLE = "iska_utils_internal-greedy_christmas_bauble_equip";
     public static final String ENTROPIC_CHRISTMAS_BAUBLE = "iska_utils_internal-entropic_christmas_bauble_equip";
+    public static final String SHADOWS_MONOCLE = "iska_utils_internal-shadows_monocle_equip";
 
     private static final List<String> ALL_STAGES = List.of(
             OLD_BRICK,
@@ -58,7 +59,8 @@ public final class ArtifactEquipStages {
             LASTING_CANDY,
             CLASSIC_CHRISTMAS_BAUBLE,
             GREEDY_CHRISTMAS_BAUBLE,
-            ENTROPIC_CHRISTMAS_BAUBLE
+            ENTROPIC_CHRISTMAS_BAUBLE,
+            SHADOWS_MONOCLE
     );
 
     private static final Map<Item, String> STAGE_BY_ITEM = buildStageMap();
@@ -102,6 +104,7 @@ public final class ArtifactEquipStages {
         map.put(ModItems.CLASSIC_CHRISTMAS_BAUBLE.get(), CLASSIC_CHRISTMAS_BAUBLE);
         map.put(ModItems.GREEDY_CHRISTMAS_BAUBLE.get(), GREEDY_CHRISTMAS_BAUBLE);
         map.put(ModItems.ENTROPIC_CHRISTMAS_BAUBLE.get(), ENTROPIC_CHRISTMAS_BAUBLE);
+        map.put(ModItems.SHADOWS_MONOCLE.get(), SHADOWS_MONOCLE);
         return Collections.unmodifiableMap(map);
     }
 }

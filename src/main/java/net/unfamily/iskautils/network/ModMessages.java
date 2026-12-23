@@ -549,6 +549,7 @@ public class ModMessages {
         registrar.playToServer(RecursiveOutputModeC2SPacket.TYPE, RecursiveOutputModeC2SPacket.STREAM_CODEC, RecursiveOutputModeC2SPacket::handle);
         registrar.playToServer(RedstoneModeC2SPacket.TYPE, RedstoneModeC2SPacket.STREAM_CODEC, RedstoneModeC2SPacket::handle);
         registrar.playToServer(RemainderRoutingModeC2SPacket.TYPE, RemainderRoutingModeC2SPacket.STREAM_CODEC, RemainderRoutingModeC2SPacket::handle);
+        registrar.playToServer(OutputPagesSetC2SPacket.TYPE, OutputPagesSetC2SPacket.STREAM_CODEC, OutputPagesSetC2SPacket::handle);
 
     }
     

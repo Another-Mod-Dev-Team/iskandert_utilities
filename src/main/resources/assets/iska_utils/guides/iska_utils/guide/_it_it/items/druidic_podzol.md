@@ -20,6 +20,7 @@ Usa <ItemImage id="iska_utils:druidic_agglomeration" /> **Agglomerato druidico**
 - Alla **luce**, **ogni** blocco podzol esegue il proprio timer di spawn per **animali del bioma**. Gli animali molto resistenti vengono saltati.
 - Al **buio**, il blocco **non fa nulla** — niente spawn, **nessun** cambio blocco (a differenza di Entropic Soil → Entropic Dirt).
 - **Redstone** su una **patch connessa** (basta un clock sul bordo) fa passare ogni podzol illuminato della patch a timer di spawn rapidi (come il delightful dirt di Mob Grinding Utils): ogni tile valido prova con cooldown **20–60 tick** (max **8** animali vicini per blocco). Gli aggiornamenti dei vicini refrescano il flag di patch e possono scatenare un tentativo immediato.
+- Il timer di spawn naturale (luce) è **configurabile**: un moltiplicatore da config accelera l'intervallo base per farm più rapide (gli spawn accelerati con redstone non sono influenzati).
 
 ## Spread naturale
 

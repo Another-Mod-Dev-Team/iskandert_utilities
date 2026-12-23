@@ -15,7 +15,7 @@ categories:
 
 ## A cosa serve
 
-Artefatto per scavare in condizioni difficili. Indossato in **Curios**, elimina gran parte della **penalità alla velocità di scavo** quando sei **in acqua** o **non appoggiato a un blocco solido**.
+**Curio craftabile** (non un artefatto) per scavare in condizioni difficili. Elimina gran parte della **penalità alla velocità di scavo** quando sei **in acqua** o **non appoggiato a un blocco solido**. Funziona indossato in **Curios**, tenuto in una mano o semplicemente lasciato nell'**inventario** — lo slot Curios è solo il modo consigliato per portarlo.
 
 ## Come ottenerla
 

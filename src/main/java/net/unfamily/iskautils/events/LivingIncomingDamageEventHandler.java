@@ -12,6 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.unfamily.iskautils.Config;
 import net.unfamily.iskautils.item.custom.GreedyShieldItem;
+import net.unfamily.iskautils.util.ShadowsMonoclePlayerState;
 import net.unfamily.iskalib.stage.StageRegistry;
 
 /**
@@ -40,11 +41,11 @@ public class LivingIncomingDamageEventHandler {
             return;
         }
 
-        // Regal Cushion runs first: negates the hit if charged, and always restarts its
-        // recharge on any damage taken (even damage later negated by another mechanic).
-        if (player instanceof ServerPlayer serverPlayer) {
-            RegalCushionEffects.tryActivate(event, serverPlayer);
-        }
+        // Regal Cushion damage negation RETIRED: the effect moved to the Shadow's
+        // Monocle with lethal-only semantics (see ShadowsMonocleEffects below).
+        // if (player instanceof ServerPlayer serverPlayer) {
+        //     RegalCushionEffects.tryActivate(event, serverPlayer);
+        // }
 
         if (player instanceof ServerPlayer serverPlayer
                 && LastingCandyEffects.cancelIfInvulnerable(event, serverPlayer)) {
@@ -65,6 +66,22 @@ public class LivingIncomingDamageEventHandler {
                 clearStagesAfterDamage(player);
                 return;
             }
+        }
+
+        // Shadow's Monocle: negates LETHAL damage only (after all other artifacts,
+        // before the Necrotic Crystal Heart which stays the final safety net).
+        // If the monocle saves the player, the Crystal Heart is not consumed.
+        if (!damageCompletelyBlocked && event.getAmount() > 0.0f
+                && player instanceof ServerPlayer serverPlayer) {
+            ShadowsMonocleEffects.tryActivate(event, serverPlayer);
+        }
+
+        // Shadow's Monocle grace timer: any damage taken (even reduced or partially
+        // negated by other artifacts) resets the recharge window.
+        if (player instanceof ServerPlayer serverPlayer
+                && ShadowsMonocleEffects.isEquipped(serverPlayer)) {
+            long now = serverPlayer.level().getGameTime();
+            ShadowsMonoclePlayerState.beginGraceWindow(serverPlayer, now, Config.shadowsMonocleGraceTicks);
         }
 
         if (!damageCompletelyBlocked && event.getAmount() > 0.0f) {
@@ -189,8 +206,10 @@ public class LivingIncomingDamageEventHandler {
      * @return true if damage was completely blocked, false otherwise
      */
     private static boolean processGreedyShield(LivingIncomingDamageEvent event, Player player) {
-        // Match legacy iskandert_utilities: only internal equip stage (set by item tick when stack is outside vanilla inv, e.g. Curio)
-        if (!StageRegistry.playerHasStage(player, GreedyShieldItem.EQUIP_STAGE)) {
+        // Craftable curio (not an artifact): active in Curios OR held in hands.
+        // The stage alone is Curios-only; isGreedyShieldActive restores the hands path.
+        if (!StageRegistry.playerHasStage(player, GreedyShieldItem.EQUIP_STAGE)
+                && !GreedyShieldItem.isGreedyShieldActive(player)) {
             return false;
         }
 

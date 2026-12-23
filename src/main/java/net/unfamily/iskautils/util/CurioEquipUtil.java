@@ -1,5 +1,6 @@
 package net.unfamily.iskautils.util;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -184,6 +185,49 @@ public final class CurioEquipUtil {
             }
         });
         return found[0] != null ? found[0] : ItemStack.EMPTY;
+    }
+
+    /**
+     * True when {@code item} is equipped in a Curios slot of the given identifier
+     * (e.g. "head"). Matches by item type; on any API mismatch or when Curios is
+     * absent it safely returns false.
+     */
+    public static boolean isEquippedInCuriosSlot(Player player, Item item, String slotId) {
+        if (player == null || item == null || slotId == null || !ModUtils.isCuriosLoaded() || !ensureInventoryApi()) {
+            return false;
+        }
+        try {
+            Object curiosInventoryOpt = getCuriosInventoryMethod.invoke(null, player);
+            if (!(curiosInventoryOpt instanceof Optional<?> opt) || opt.isEmpty()) {
+                return false;
+            }
+            Object curiosInventory = opt.get();
+            Method getCurios = curiosInventory.getClass().getMethod("getCurios");
+            Object curiosMap = getCurios.invoke(curiosInventory);
+            if (!(curiosMap instanceof Map<?, ?> map)) {
+                return false;
+            }
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (!slotId.equals(String.valueOf(entry.getKey()))) {
+                    continue;
+                }
+                Object slotInventory = entry.getValue();
+                Method getStacks = slotInventory.getClass().getMethod("getStacks");
+                Object stacksHandler = getStacks.invoke(slotInventory);
+                Method getSlots = stacksHandler.getClass().getMethod("getSlots");
+                int slots = (Integer) getSlots.invoke(stacksHandler);
+                Method getStackInSlot = stacksHandler.getClass().getMethod("getStackInSlot", int.class);
+                for (int i = 0; i < slots; i++) {
+                    ItemStack stack = (ItemStack) getStackInSlot.invoke(stacksHandler, i);
+                    if (stack != null && !stack.isEmpty() && stack.getItem() == item) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Curios not ready or API mismatch; avoid per-tick logging.
+        }
+        return false;
     }
 
     private static boolean isInCuriosSlots(Player player, Item item) {

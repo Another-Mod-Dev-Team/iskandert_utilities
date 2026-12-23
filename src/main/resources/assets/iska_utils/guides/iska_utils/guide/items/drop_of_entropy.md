@@ -43,6 +43,14 @@ A rare **resource** — not worn on the body. Used on the <ItemImage id="iska_ut
   - <ItemImage id="iska_utils:the_roots" /> The Roots
   - <ItemImage id="iska_utils:mining_equitizer" /> Mining Equitizer
   - <ItemImage id="iska_utils:cursed_candle" /> Arcane Candle
+  - <ItemImage id="iska_utils:shadows_monocle" /> Shadow's Monocle
+  - <ItemImage id="iska_utils:calling_bell" /> Calling Bell
+  - <ItemImage id="iska_utils:ancient_star" /> Ancient Star
+  - <ItemImage id="iska_utils:regal_cushion" /> Regal Cushion
+  - <ItemImage id="iska_utils:coarsely_forged_ring" /> Coarsely Forged Ring
+  - <ItemImage id="iska_utils:entropic_ring" /> Entropic Ring
+  - <ItemImage id="iska_utils:cursed_key" /> Cursed Key
+  - <ItemImage id="iska_utils:arcane_dictionary" /> Arcane Dictionary
 
 **World and combat loot**
 

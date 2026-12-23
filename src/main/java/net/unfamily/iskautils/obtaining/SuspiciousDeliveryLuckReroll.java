@@ -5,6 +5,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -13,6 +14,14 @@ import java.util.function.Predicate;
  */
 public final class SuspiciousDeliveryLuckReroll {
     private static final int MAX_FORCED_ATTEMPTS = 64;
+
+    // Fallback orderings used when a forced tier has no eligible candidates:
+    // fortune picks the entry with the highest luck below the target tier,
+    // unluck picks the entry with the lowest luck above the target tier.
+    private static final Comparator<SuspiciousDeliveryDefinition.Entry> FORTUNE_NEAREST =
+            Comparator.comparingInt(SuspiciousDeliveryDefinition.Entry::luck).reversed();
+    private static final Comparator<SuspiciousDeliveryDefinition.Entry> UNLUCK_NEAREST =
+            Comparator.comparingInt(SuspiciousDeliveryDefinition.Entry::luck);
 
     private SuspiciousDeliveryLuckReroll() {}
 
@@ -61,8 +70,8 @@ public final class SuspiciousDeliveryLuckReroll {
             }
         }
         if (net >= 10) {
-            entry = rerollUntil(pool, random, e -> e.luck() >= 1000, entry);
-            entry = rerollUntil(pool, random, e -> e.luck() >= 10000, entry);
+            entry = rerollUntil(pool, random, e -> e.luck() >= 1000, FORTUNE_NEAREST, entry);
+            entry = rerollUntil(pool, random, e -> e.luck() >= 10000, FORTUNE_NEAREST, entry);
         }
         return entry;
     }
@@ -83,16 +92,24 @@ public final class SuspiciousDeliveryLuckReroll {
             }
         }
         if (effective >= 10) {
-            entry = rerollUntil(pool, random, e -> e.luck() <= -1000, entry);
-            entry = rerollUntil(pool, random, e -> e.luck() <= -10000, entry);
+            entry = rerollUntil(pool, random, e -> e.luck() <= -1000, UNLUCK_NEAREST, entry);
+            entry = rerollUntil(pool, random, e -> e.luck() <= -10000, UNLUCK_NEAREST, entry);
         }
         return entry;
     }
 
+    /**
+     * Forces rerolls until an entry matching the tier predicate is found.
+     * If no entry in the pool can ever satisfy the threshold (e.g. fortune
+     * looking for luck >= 10000 when the best entry is lower), falls back to
+     * the nearest candidate in the reroll direction: the highest luck below
+     * the threshold for fortune, the lowest luck above it for unluck.
+     */
     private static SuspiciousDeliveryDefinition.Entry rerollUntil(
             List<SuspiciousDeliveryDefinition.Entry> pool,
             RandomSource random,
             Predicate<SuspiciousDeliveryDefinition.Entry> predicate,
+            Comparator<SuspiciousDeliveryDefinition.Entry> nearestOrder,
             SuspiciousDeliveryDefinition.Entry fallback) {
         if (pool.stream().anyMatch(predicate)) {
             for (int i = 0; i < MAX_FORCED_ATTEMPTS; i++) {
@@ -102,6 +119,8 @@ public final class SuspiciousDeliveryLuckReroll {
                 }
             }
         }
-        return fallback;
+        // No candidate satisfies the threshold (or all attempts missed):
+        // take the closest tier available instead of keeping the original roll.
+        return pool.stream().min(nearestOrder).orElse(fallback);
     }
 }

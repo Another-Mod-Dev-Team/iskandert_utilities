@@ -78,6 +78,7 @@ import net.unfamily.iskautils.item.custom.SuspiciousDeliveryItem;
 import net.unfamily.iskautils.item.custom.artifact.AncientStarItem;
 import net.unfamily.iskautils.item.custom.artifact.MiniatureTentItem;
 import net.unfamily.iskautils.item.custom.artifact.RegalCushionItem;
+import net.unfamily.iskautils.item.custom.artifact.ShadowsMonocleItem;
 import net.unfamily.iskautils.item.custom.artifact.CallingBellItem;
 import net.unfamily.iskautils.item.custom.artifact.ArcaneDictionaryItem;
 import net.unfamily.iskautils.item.custom.artifact.ChosenCheeseItem;
@@ -727,6 +728,10 @@ public class ModItems {
     public static final DeferredItem<Item> LAPIS_ICE_CREAM = ITEMS.registerItem("lapis_ice_cream", Item::new, p -> p.food(ModFoodProperties.LAPIS_ICE_CREAM));
 
     public static final DeferredItem<Item> LASTING_CANDY = ITEMS.registerItem("lasting_candy", LastingCandyItem::new, UnaryOperator.identity());
+
+    // ===== SHADOW'S MONOCLE (arcane artifact, HEAD slot, rendered like a helmet) =====
+    public static final DeferredItem<Item> SHADOWS_MONOCLE = ITEMS.registerItem("shadows_monocle",
+            ShadowsMonocleItem::new, p -> p.stacksTo(1));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
