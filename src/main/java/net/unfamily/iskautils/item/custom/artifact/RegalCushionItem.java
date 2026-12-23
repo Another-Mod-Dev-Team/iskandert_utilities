@@ -11,8 +11,12 @@ import java.util.List;
 
 /**
  * Regal Cushion — arcane artifact worn in a Curios charm slot.
- * Negates the first incoming damage instance, then recharges for a configurable
- * amount of ticks. Any damage taken (even negated elsewhere) restarts the recharge.
+ * Sleep perks only (old damage negation moved to the Shadow's Monocle):
+ * - Fast sleep (duration configurable in ticks);
+ * - Grants the "Well Rested" buff (slow regeneration, configurable duration in
+ *   ticks) after a full sleep.
+ * Tooltip shows no numbers for the sleep perk and an auto-formatted duration for
+ * the buff; no Curios mention (equip requirements are documented in the guide).
  */
 public class RegalCushionItem extends ArcaneArtifactItem {
     public RegalCushionItem(Properties properties) {
@@ -28,6 +32,6 @@ public class RegalCushionItem extends ArcaneArtifactItem {
         ArtifactTooltipUtil.addTechLine(
                 tooltip::add,
                 "tooltip.iska_utils.regal_cushion.desc2",
-                ArtifactBalanceFormat.flatBonus(Config.regalCushionCooldownTicks / 20.0D));
+                ArtifactBalanceFormat.minutesFromTicks(Config.regalCushionWellRestedTicks));
     }
 }

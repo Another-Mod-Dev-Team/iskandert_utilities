@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:regal_cushion
 categories:
-  - Artifacts
+    - Artifacts
 ---
 # Cuscino Regale
 
@@ -15,9 +15,13 @@ categories:
 
 ## A cosa serve
 
-**Artefatto arcano** da indossare nello **slot charm di Curios**. Mentre è equipaggiato, **annulla il primo danno** che subisci, poi entra in **ricarica**.
+**Artefatto arcano** che ridefinisce il modo in cui **dormi**:
 
-La ricarica riparte ogni volta che **subisci un danno** — anche un danno annullato dal cuscino stesso o da un altro effetto. Durante la ricarica il cuscino non offre protezione.
+- **Sonno veloce**: prendersi sonno è **molto più rapido** dell'attesa vanilla.
+- **Ben Riposato**: dopo un **sonno completo** (non una sveglia immediata) ricevi il buff **Ben Riposato** per una **durata prolungata**. Mentre è attivo **rigenera lentamente la salute** — leggermente più debole dell'effetto Rigenerazione vanilla.
+- Come tutti gli artefatti arcani, funziona solo mentre è **equipaggiato nel suo slot Curios** — tenuto in mano o lasciato nell'inventario non ha alcun effetto.
+
+Il cuscino **non annulla più i danni**: quella protezione è passata al **Monocolo dell'Ombra** <ItemImage id="iska_utils:shadows_monocle" /> con nuove regole (solo danni letali).
 
 ## Come ottenerlo
 

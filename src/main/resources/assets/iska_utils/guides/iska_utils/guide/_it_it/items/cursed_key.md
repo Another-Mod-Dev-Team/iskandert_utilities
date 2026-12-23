@@ -19,6 +19,6 @@ Usala su un **forziere** per distruggerlo e generare un **Mimic** dormiente (ric
 
 ## Come ottenerla
 
-**Consegna sospetta** (solo con **Artifacts** installata): sostituisce la ricompensa primitiva **Goccia di entropia** nello stesso slot di peso. Senza Artifacts ricevi comunque **Goccia di entropia**.
+**Consegna sospetta** (solo con **Artifacts** installata): esito di primissimo livello a sé stante. Senza **Artifacts**, la chiave non entra proprio nel pool delle ricompense — il pacco si comporta normalmente tra gli esiti restanti.
 
 Riciclabile in **Goccia di entropia** alla Fabbrica o al banco da lavoro, come gli altri artefatti da consegna.

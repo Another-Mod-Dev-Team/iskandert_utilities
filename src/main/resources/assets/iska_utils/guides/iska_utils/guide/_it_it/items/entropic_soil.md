@@ -21,6 +21,7 @@ Usa <ItemImage id="iska_utils:entropic_agglomeration" /> **Agglomerato entropico
 - La **luce** (cielo o luce di blocco) trasforma il terreno entropico in **Terra entropica** (la terra non si propaga sui blocchi vanilla).
 - Al **buio**, **ogni** blocco di terreno esegue il proprio timer di spawn. I mob molto resistenti vengono saltati. I mob generati ottengono **Potenziamento entropico**.
 - La **redstone** su una **patch collegata** (basta un clock sul bordo) fa passare ogni blocco della patch a timer di spawn rapidi (come la dreadful dirt di Mob Grinding Utils): ogni tile valido prova con il proprio cooldown **20–60 tick** (max **8** ostili nelle vicinanze per blocco). Gli aggiornamenti dei vicini aggiornano il flag della patch e possono scatenare un tentativo immediato.
+- Il timer di spawn naturale (buio) è **configurabile**: un moltiplicatore da config accelera l'intervallo base per farm più rapide (gli spawn accelerati con redstone non sono influenzati).
 
 ## Propagazione naturale
 

@@ -258,7 +258,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     }
 
     private int getContainerDataSize() {
-        return getDataAutoclearVariablesIndex() + 1;
+        return getDataActiveOutputPagesIndex() + 1;
     }
 
     private int getDataMaxEnergyIndex() { return getDataEnergyStoredIndex() + 1; }
@@ -272,6 +272,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     private int getDataOutputPageIndex() { return getDataFilterPageIndex() + 3; }
     private int getDataToolSafeguardIndex() { return getDataFilterPageIndex() + 4; }
     private int getDataAutoclearVariablesIndex() { return getDataToolSafeguardIndex() + 1; }
+    private int getDataActiveOutputPagesIndex() { return getDataAutoclearVariablesIndex() + 1; }
 
     private final ImprovedPatternCrafterBlockEntity blockEntity;
     private final ContainerData patternContainerData;
@@ -337,6 +338,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
                 final int dataOutputPage = getDataOutputPageIndex();
                 final int dataToolSafeguard = getDataToolSafeguardIndex();
                 final int dataAutoclearVariables = getDataAutoclearVariablesIndex();
+                final int dataActiveOutputPages = getDataActiveOutputPagesIndex();
                 this.patternContainerData = new ContainerData() {
                     @Override
                     public int get(int index) {
@@ -354,6 +356,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
                         if (index == dataOutputPage) return pcbe.getGuiOutputPage();
                         if (index == dataToolSafeguard) return pcbe.isToolSafeguardEnabled() ? 1 : 0;
                         if (index == dataAutoclearVariables) return pcbe.isAutoclearVariables() ? 1 : 0;
+                        if (index == dataActiveOutputPages) return pcbe.getActiveOutputPages();
                         if (index >= DATA_FILTER_LETTERS_START && index < dataEnergy) {
                             return pcbe.getFilterLetter(index - DATA_FILTER_LETTERS_START);
                         }
@@ -467,7 +470,7 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
         return patternContainerData.get(getDataFilterPageIndex());
     }
 
-    /** 1–3: recursive output routing mode (synced). */
+    /** 1–4: recursive output routing mode (synced). */
     public int getSyncedRecursiveOutputMode() {
         return patternContainerData.get(getDataRecursiveOutputModeIndex());
     }
@@ -487,6 +490,11 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
 
     public boolean isAutoclearVariablesEnabled() {
         return patternContainerData.get(getDataAutoclearVariablesIndex()) != 0;
+    }
+
+    /** Number of active output pages (1..5): crafting inserts only into active pages. */
+    public int getSyncedActiveOutputPages() {
+        return patternContainerData.get(getDataActiveOutputPagesIndex());
     }
 
     @Override
@@ -576,11 +584,14 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
         });
     }
 
-    // Output: 3 columns x 3 rows at (259, 157) - extract only, no insertion
+    // Output: 3 columns x 3 rows at (259, 157) - extract only, no insertion.
+    // Slots on pages >= syncedActiveOutputPages render dimmed (no insertion there);
+    // extraction stays allowed from every page.
     private void addOutputSlots(net.neoforged.neoforge.items.IItemHandler handler) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                this.addSlot(new OutputSlot(handler, row * 3 + col,
+                final int slotIndexInView = row * 3 + col;
+                this.addSlot(new OutputSlot(handler, slotIndexInView,
                         OUTPUT_SLOT_X + col * 18, OUTPUT_SLOT_Y + row * 18) {
                     @Override
                     public boolean isActive() {
@@ -589,6 +600,11 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
                 });
             }
         }
+    }
+
+    /** True when the output slot at the given page (0-based) is beyond the active pages (dimmed). */
+    public boolean isOutputPageInactive(int page) {
+        return page >= getSyncedActiveOutputPages();
     }
 
     // Machine input inventory: 9 columns x 3 rows at (80, 105)

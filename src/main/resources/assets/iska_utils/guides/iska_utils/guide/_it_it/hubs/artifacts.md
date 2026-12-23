@@ -28,7 +28,7 @@ Artefatti come <ItemImage id="iska_utils:mining_equitizer" /> **Equilizzatore da
 
 ## Fortuna e Sfortuna
 
-Durante l'apertura, l'effetto vanilla **Fortuna** spinge verso ricompense più rare. **Sfortuna** fa l'opposto. Effetti più forti contano più di un sorso breve.
+Ogni ricompensa possibile porta con sé una **qualità** nascosta: più la ricompensa è buona, più alta è la sua qualità. Risorse e ninnoli semplici stanno in basso, gli artefatti davvero potenti stanno molto più in alto. L'effetto vanilla **Fortuna** spinge gli esiti verso le ricompense di qualità più alta, mentre la **Sfortuna** li trascina verso i peggiori — più l'effetto è forte (o dura a lungo), più forte è la spinta. Anche agli estremi ricevi sempre una delle ricompense reali: con **Fortuna** molto alta capiti tra i migliori esiti disponibili, con **Sfortuna** molto alta tra i peggiori (per esempio la finta bomba e il suo orologio).
 
 ## Ricompense possibili (esempi)
 
@@ -45,7 +45,9 @@ Non devi aprire ogni **Consegna sospetta**.
 - **Consegna sospetta** non aperta e la maggior parte degli **artefatti da consegna** → **tre** <ItemImage id="iska_utils:drop_of_entropy" /> **Gocce di entropia** ciascuno (banco da lavoro o **Fabbrica**).
 - La **Goccia di entropia** non si ricicla in altre gocce.
 
-Oggetti riciclabili: la **Consegna sospetta**, <ItemImage id="iska_utils:ancient_tablet" /> **Tavoletta antica**, <ItemImage id="iska_utils:durable_shears" /> **Cesoie resistenti**, <ItemImage id="iska_utils:arcane_dictionary" /> **Dizionario arcano**, <ItemImage id="iska_utils:miniature_tent" /> **Miniatura tenda**, e gli artefatti elencati sotto (Formaggio, Totem, Cuore, Osso, Guanto, Corona, Inganno, Diamante di ghiaccio, Mattone, Radici, Equilizzatore, Candela). Dettagli nella pagina **Goccia di entropia** sotto **Materiali entropici**.
+Oggetti riciclabili: la **Consegna Sospetta**, <ItemImage id="iska_utils:ancient_tablet" /> **Tavoletta antica**, <ItemImage id="iska_utils:durable_shears" /> **Cesoie resistenti**, <ItemImage id="iska_utils:arcane_dictionary" /> **Dizionario arcano**, <ItemImage id="iska_utils:miniature_tent" /> **Tenda in Miniatura**, <ItemImage id="iska_utils:shadows_monocle" /> **Monocolo dell'Ombra**, e gli artefatti elencati sotto (Formaggio, Totem, Cuore, Osso, Guanto, Corona, Inganno, Diamante di ghiaccio, Mattone, Radici, Equilizzatore, Candela). Dettagli nella pagina **Goccia di entropia** sotto **Materiali entropici**.
+
+Gli artefatti festivi (la **Caramella durevole** e le **Palle di Natale**) **non** sono riciclabili.
 
 ## Curios
 

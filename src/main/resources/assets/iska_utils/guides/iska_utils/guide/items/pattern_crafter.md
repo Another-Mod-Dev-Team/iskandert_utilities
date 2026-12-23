@@ -79,6 +79,18 @@ Controls where craft **results** go:
 | **Res. Eject** | Results go only to machine **output** slots. Crafting stops if there is no space. |
 | **Res. Keep** | Results merge into **inputs** first; overflow goes to output. Stops if anything cannot fit. |
 | **Res. Smart** | Merge as much of the result into inputs as fits; eject the rest. Stops if any part would overflow. |
+| **Res. Less** | Keeps in inputs at most the amount the **most demanding single pattern** requires for that item type; everything beyond the threshold is ejected to output. Crafting never blocks on the result (only if the output is also full). |
+
+**Res. Less example**: if pattern 1 needs 4 planks, pattern 2 needs 2 and pattern 3 needs 8, the machine keeps at most **8 planks** in the inputs. Craft results that would push the stored planks above 8 go straight to the output slots. Items pushed in by automation beyond the threshold are also actively ejected on the next tick. Item types not covered by any letter filter have threshold 0, so they always route to output.
+
+## Active output pages
+
+The output storage has **5 pages** of 9 slots. The **− / +** buttons above the page navigator set how many pages are **active** (default 1):
+
+- Craft results, remainders and hopper insertions only enter the **active** pages (first `activeOutputPages × 9` slots).
+- When all active pages are full, crafting stops (and tries the next pattern, as usual).
+- **Extraction is always allowed from every page** — tubes and players can still pull items stored on inactive pages, so nothing gets trapped.
+- The GUI stays browsable across all 5 pages; slots on inactive pages are rendered **dimmed**.
 
 ## Unused ingredients (remainders)
 

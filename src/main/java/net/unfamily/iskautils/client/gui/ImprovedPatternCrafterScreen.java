@@ -28,6 +28,7 @@ import net.unfamily.iskautils.network.packet.MarkInputC2SPacket;
 import net.unfamily.iskautils.network.packet.MarkOutputC2SPacket;
 import net.unfamily.iskautils.network.packet.MarkFilterSetC2SPacket;
 import net.unfamily.iskautils.network.packet.OutputPageC2SPacket;
+import net.unfamily.iskautils.network.packet.OutputPagesSetC2SPacket;
 import net.unfamily.iskautils.network.packet.PatternCellUpdateC2SPacket;
 import net.unfamily.iskautils.network.packet.PatternCellItemAssignC2SPacket;
 import net.unfamily.iskautils.network.packet.PatternCrafterSettingsCopierC2SPacket;
@@ -116,6 +117,8 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
     private Button markOutputButton;
     private Button prevOutputPageButton;
     private Button nextOutputPageButton;
+    private Button outputPagesMinusButton;
+    private Button outputPagesPlusButton;
     private int currentOutputPage;
 
     // Crafting mode button (above pattern nav)
@@ -644,6 +647,25 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         addRenderableWidget(prevOutputPageButton);
         addRenderableWidget(nextOutputPageButton);
 
+        // Active output pages −/+ controls: compact row above the page navigator.
+        // Crafting inserts only into the first activeOutputPages*9 output slots;
+        // extraction from every page stays allowed.
+        int pagesY = outputPageY - ImprovedPatternCrafterMenu.OUTPUT_CTRL_H - 2;
+        outputPagesMinusButton = Button.builder(Component.literal("−"),
+                        btn -> setActiveOutputPages(menu.getSyncedActiveOutputPages() - 1))
+                .bounds(this.leftPos + OUTPUT_SIDE_BTN_X, this.topPos + pagesY, 12,
+                        ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
+                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.minus.tooltip")))
+                .build();
+        outputPagesPlusButton = Button.builder(Component.literal("+"),
+                        btn -> setActiveOutputPages(menu.getSyncedActiveOutputPages() + 1))
+                .bounds(this.leftPos + OUTPUT_SIDE_BTN_X + OUTPUT_SIDE_BTN_W - 12, this.topPos + pagesY, 12,
+                        ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
+                .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.plus.tooltip")))
+                .build();
+        addRenderableWidget(outputPagesMinusButton);
+        addRenderableWidget(outputPagesPlusButton);
+
         // Snapshot in-progress edit text before dropping stale widget refs (JEI re-init).
         if (filterEditBox != null) {
             if (variableInlineEdit) {
@@ -1006,6 +1028,16 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         playButtonSound();
     }
 
+    /** Sends the new active output pages count to the server (server clamps 1..5). */
+    private void setActiveOutputPages(int pages) {
+        if (menu.getBlockEntity() == null) return;
+        int max = Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
+        int next = Math.max(1, Math.min(max, pages));
+        if (next == menu.getSyncedActiveOutputPages()) return;
+        PacketDistributor.sendToServer(new OutputPagesSetC2SPacket(menu.getBlockEntity().getBlockPos(), next));
+        playButtonSound();
+    }
+
     private void onGridCellClick(PatternCellWidget widget) {
         if (menu.getBlockEntity() == null) return;
         int cell = widget.getCellIndex();
@@ -1320,6 +1352,18 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
                         x + ImprovedPatternCrafterMenu.OUTPUT_SLOT_X - 1 + col * 18,
                         y + ImprovedPatternCrafterMenu.OUTPUT_SLOT_Y - 1 + row * 18,
                         0, 0, 18, 18, 18, 18);
+            }
+        }
+        // Dimmed frame for output slots on pages beyond the active pages (visual only:
+        // those slots still allow extraction via tubes/players, never insertion).
+        int activePages = Math.max(1, menu.getSyncedActiveOutputPages());
+        if (currentOutputPage + 1 > activePages) {
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 3; col++) {
+                    int slotX = x + ImprovedPatternCrafterMenu.OUTPUT_SLOT_X - 1 + col * 18;
+                    int slotY = y + ImprovedPatternCrafterMenu.OUTPUT_SLOT_Y - 1 + row * 18;
+                    guiGraphics.fill(slotX, slotY, slotX + 18, slotY + 18, 0x50303030);
+                }
             }
         }
         guiGraphics.blit(SINGLE_SLOT, x + ImprovedPatternCrafterMenu.UPGRADE_SLOT_X - 1,
@@ -1871,6 +1915,15 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         int outputPageY = ImprovedPatternCrafterMenu.OUTPUT_PAGE_Y + 3;
         int outputPageX = OUTPUT_SIDE_BTN_X + (OUTPUT_SIDE_BTN_W - this.font.width(outputPage)) / 2;
         guiGraphics.drawString(this.font, outputPage, outputPageX, outputPageY, 4210752, false);
+
+        // Active output pages indicator (crafting inserts only into active pages)
+        int activePages = Math.max(1, menu.getSyncedActiveOutputPages());
+        String activePagesLabel = activePages + "/" + maxPages;
+        int activePagesY = ImprovedPatternCrafterMenu.OUTPUT_PAGE_Y
+                - ImprovedPatternCrafterMenu.OUTPUT_CTRL_H - 2 + 3;
+        int activePagesX = OUTPUT_SIDE_BTN_X + (OUTPUT_SIDE_BTN_W - this.font.width(activePagesLabel)) / 2;
+        guiGraphics.drawString(this.font, activePagesLabel, activePagesX, activePagesY,
+                activePages < maxPages ? 0xFF5555 : 4210752, false);
     }
 
     /**
@@ -2056,6 +2109,15 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
             nextOutputPageButton.visible = showMainSide;
             nextOutputPageButton.active = showMainSide
                     && currentOutputPage < (menu.getOutputSlotCount() - 1) / 9;
+        }
+        if (outputPagesMinusButton != null) {
+            outputPagesMinusButton.visible = showMainSide;
+            outputPagesMinusButton.active = showMainSide && menu.getSyncedActiveOutputPages() > 1;
+        }
+        if (outputPagesPlusButton != null) {
+            int maxActivePages = Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
+            outputPagesPlusButton.visible = showMainSide;
+            outputPagesPlusButton.active = showMainSide && menu.getSyncedActiveOutputPages() < maxActivePages;
         }
         if (prevFilterPageButton != null) prevFilterPageButton.visible = showMainSide;
         if (nextFilterPageButton != null) nextFilterPageButton.visible = showMainSide;

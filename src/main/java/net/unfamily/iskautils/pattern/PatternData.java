@@ -19,11 +19,14 @@ public class PatternData {
     public static final int CRAFTING_MODE_SHAPED_ONLY = 1;
     public static final int CRAFTING_MODE_SHAPELESS_ONLY = 2;
 
+    /** Result mode: 1 = Eject, 2 = Keep, 3 = Smart, 4 = Less */
+    public static final int RESULT_MODE_LESS = 4;
+
     private final int[] grid = new int[GRID_SIZE];
     /** Default: only shaped (1); user can change to both (0) or shapeless only (2) */
     private int craftingMode = CRAFTING_MODE_BOTH;
 
-    /** Result mode (per pattern): 1 = Eject, 2 = Keep (always input-first), 3 = Smart (input-first only if active variable matches) */
+    /** Result mode (per pattern): 1 = Eject, 2 = Keep (always input-first), 3 = Smart (input-first only if active variable matches), 4 = Less (keep at most the max a single pattern requires; excess actively ejected) */
     private int resultMode = 1;
     /** Ingredient mode (per pattern): 1 = Keep, 2 = Eject */
     private int ingredientMode = 1;
@@ -52,11 +55,11 @@ public class PatternData {
     }
 
     public void setResultMode(int mode) {
-        this.resultMode = Math.max(1, Math.min(3, mode));
+        this.resultMode = Math.max(1, Math.min(4, mode));
     }
 
     public void cycleResultMode() {
-        resultMode = resultMode >= 3 ? 1 : resultMode + 1;
+        resultMode = resultMode >= 4 ? 1 : resultMode + 1;
     }
 
     public int getIngredientMode() {
@@ -146,7 +149,7 @@ public class PatternData {
             data.craftingMode = Math.max(0, Math.min(2, tag.getInt("craftingMode")));
         }
         if (tag.contains("resultMode")) {
-            data.resultMode = Math.max(1, Math.min(3, tag.getInt("resultMode")));
+            data.resultMode = Math.max(1, Math.min(4, tag.getInt("resultMode")));
         }
         if (tag.contains("ingredientMode")) {
             data.ingredientMode = Math.max(1, Math.min(2, tag.getInt("ingredientMode")));

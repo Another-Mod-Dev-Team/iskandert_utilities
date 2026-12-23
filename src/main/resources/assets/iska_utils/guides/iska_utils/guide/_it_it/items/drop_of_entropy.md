@@ -43,6 +43,14 @@ Risorsa rara — non si indossa. Si usa sulla <ItemImage id="iska_utils:ancient_
   - <ItemImage id="iska_utils:the_roots" /> Le Radici
   - <ItemImage id="iska_utils:mining_equitizer" /> Equilizzatore da miniera
   - <ItemImage id="iska_utils:cursed_candle" /> Candela arcana
+  - <ItemImage id="iska_utils:shadows_monocle" /> Monocolo dell'Ombra
+  - <ItemImage id="iska_utils:calling_bell" /> Campana del Richiamo
+  - <ItemImage id="iska_utils:ancient_star" /> Stella Antica
+  - <ItemImage id="iska_utils:regal_cushion" /> Cuscino Regale
+  - <ItemImage id="iska_utils:coarsely_forged_ring" /> Anello Forgiato Grossolanamente
+  - <ItemImage id="iska_utils:entropic_ring" /> Anello Entropico
+  - <ItemImage id="iska_utils:cursed_key" /> Chiave maledetta
+  - <ItemImage id="iska_utils:arcane_dictionary" /> Dizionario arcano
 
 **Loot nel mondo e in combattimento**
 

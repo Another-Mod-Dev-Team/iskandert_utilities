@@ -62,6 +62,11 @@ public final class IskaUtilsClientModEvents {
     }
 
     @SubscribeEvent
+    public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
+        net.unfamily.iskautils.client.renderer.ShadowsMonocleRenderer.register(event);
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodTypes.RUBBER);

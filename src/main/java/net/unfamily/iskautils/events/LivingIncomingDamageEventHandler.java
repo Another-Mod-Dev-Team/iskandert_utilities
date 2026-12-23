@@ -11,13 +11,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.unfamily.iskautils.Config;
+import net.unfamily.iskautils.item.custom.GreedyShieldItem;
+import net.unfamily.iskautils.util.ShadowsMonoclePlayerState;
 import net.unfamily.iskalib.stage.StageRegistry;
 
 /**
  * Unified handler for intercepting LivingIncomingDamageEvent.
  * Handles multiple items that modify incoming damage:
  * - Greedy Shield: Chance to block or reduce incoming damage (highest priority)
- * - Necrotic Crystal Heart: Blocks lethal damage at the cost of max health
+ * - Lasting Candy: Damage reduction
+ * - Shadow's Monocle: Negates lethal damage only; recharges after a damage-free grace window
+ * - Necrotic Crystal Heart: Blocks lethal damage at the cost of max health (final safety net)
  */
 @EventBusSubscriber
 public class LivingIncomingDamageEventHandler {
@@ -38,11 +42,11 @@ public class LivingIncomingDamageEventHandler {
             return;
         }
 
-        // Regal Cushion runs first: negates the hit if charged, and always restarts its
-        // recharge on any damage taken (even damage later negated by another mechanic).
-        if (player instanceof ServerPlayer serverPlayer) {
-            RegalCushionEffects.tryActivate(event, serverPlayer);
-        }
+        // Regal Cushion damage negation RETIRED: the effect moved to the Shadow's
+        // Monocle with lethal-only semantics (see ShadowsMonocleEffects below).
+        // if (player instanceof ServerPlayer serverPlayer) {
+        //     RegalCushionEffects.tryActivate(event, serverPlayer);
+        // }
 
         if (player instanceof ServerPlayer serverPlayer
                 && LastingCandyEffects.cancelIfInvulnerable(event, serverPlayer)) {
@@ -63,6 +67,22 @@ public class LivingIncomingDamageEventHandler {
                 clearStages(player);
                 return;
             }
+        }
+
+        // Shadow's Monocle: negates LETHAL damage only (after all other artifacts,
+        // before the Necrotic Crystal Heart which stays the final safety net).
+        // If the monocle saves the player, the Crystal Heart is not consumed.
+        if (!damageCompletelyBlocked && event.getAmount() > 0.0f
+                && player instanceof ServerPlayer serverPlayer) {
+            ShadowsMonocleEffects.tryActivate(event, serverPlayer);
+        }
+
+        // Shadow's Monocle grace timer: any damage taken (even reduced or partially
+        // negated by other artifacts) resets the recharge window.
+        if (player instanceof ServerPlayer serverPlayer
+                && ShadowsMonocleEffects.isEquipped(serverPlayer)) {
+            long now = serverPlayer.level().getGameTime();
+            ShadowsMonoclePlayerState.beginGraceWindow(serverPlayer, now, Config.shadowsMonocleGraceTicks);
         }
 
         if (!damageCompletelyBlocked && event.getAmount() > 0.0f) {
@@ -165,8 +185,10 @@ public class LivingIncomingDamageEventHandler {
      * @return true if damage was completely blocked, false otherwise
      */
     private static boolean processGreedyShield(LivingIncomingDamageEvent event, Player player) {
-        // Check if player has the Greedy Shield equipped
-        if (!StageRegistry.playerHasStage(player, "iska_utils_internal-greedy_shield_equip")) {
+        // Craftable curio (not an artifact): active in Curios OR held in hands.
+        // The stage alone is Curios-only; isGreedyShieldActive restores the hands path.
+        if (!StageRegistry.playerHasStage(player, "iska_utils_internal-greedy_shield_equip")
+                && !GreedyShieldItem.isGreedyShieldActive(player)) {
             return false;
         }
 

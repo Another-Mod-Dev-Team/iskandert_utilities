@@ -20,6 +20,7 @@ Use <ItemImage id="iska_utils:druidic_agglomeration" /> **Druidic Agglomeration*
 - In **light**, **each** podzol block runs its own spawn timer for **biome animals**. Very tough animals are skipped.
 - In **darkness**, the block does **nothing** — no spawns, **no** block change (unlike Entropic Soil → Entropic Dirt).
 - **Redstone** on a **connected patch** (one clock on the edge is enough) switches every lit podzol in that patch to fast spawn timers (like Mob Grinding Utils delightful dirt): each valid tile tries on its own **20–60 tick** cooldown (max **8** animals nearby per block). Neighbor updates refresh the patch flag and can trigger an immediate attempt.
+- The natural (light) spawn timer is **tunable**: a config multiplier speeds up the base interval for faster farms (redstone accelerated spawns are not affected).
 
 ## Natural spread
 

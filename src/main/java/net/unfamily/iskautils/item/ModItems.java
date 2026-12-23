@@ -886,6 +886,10 @@ public class ModItems {
     public static final DeferredItem<Item> LASTING_CANDY = ITEMS.register("lasting_candy",
             () -> new LastingCandyItem(new Item.Properties()));
 
+    // ===== SHADOW'S MONOCLE (arcane artifact, Curios head slot, rendered on the head) =====
+    public static final DeferredItem<Item> SHADOWS_MONOCLE = ITEMS.register("shadows_monocle",
+            () -> new net.unfamily.iskautils.item.custom.artifact.ShadowsMonocleItem(new Item.Properties()));
+
     // ===== CHRISTMAS BAUBLES (seasonal curios, not in creative tab) =====
     public static final DeferredItem<Item> CLASSIC_CHRISTMAS_BAUBLE = ITEMS.register("classic_christmas_bauble",
             () -> new ChristmasBaubleItem(new Item.Properties(), "classic_christmas_bauble"));

@@ -99,7 +99,8 @@ public final class SuspiciousDeliveryJeiRecipes {
             }
             Item item = BuiltInRegistries.ITEM.getOptional(action.getDropItemId()).orElse(null);
             if (item != null) {
-                stacks.add(new ItemStack(item));
+                // Respect the action's drop count so multi-drop entries (e.g. 5x Drops of Entropy) render correctly
+                stacks.add(new ItemStack(item, action.getDropCount()));
             }
         }
         return stacks;

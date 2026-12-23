@@ -3,7 +3,7 @@
   "entries": [
     {
       "weight": 30,
-      "luck": 10000,
+      "luck": 10,
       "jeimode": "show",
       "mods": [
         {
@@ -29,7 +29,7 @@
     },
     {
       "weight": 30,
-      "luck": 10000,
+      "luck": 1000,
       "jeimode": "show",
       "mods": [
         {
@@ -115,7 +115,7 @@
       ]
     },
     {
-      "weight": 100,
+      "weight": 125,
       "luck": 1200,
       "jeimode": "show",
       "do": [
@@ -160,7 +160,7 @@
     },
     {
       "weight": 75,
-      "luck": 850,
+      "luck": 150,
       "jeimode": "show",
       "do": [
         {
@@ -182,7 +182,7 @@
     },
     {
       "weight": 100,
-      "luck": 800,
+      "luck": 400,
       "jeimode": "show",
       "do": [
         {
@@ -225,8 +225,8 @@
       "quick_open": true
     },
     {
-      "weight": 100,
-      "luck": 500,
+      "weight": 125,
+      "luck": 300,
       "jeimode": "show",
       "do": [
         {
@@ -236,8 +236,8 @@
       "quick_open": true
     },
     {
-      "weight": 100,
-      "luck": 400,
+      "weight": 125,
+      "luck": 200,
       "jeimode": "show",
       "do": [
         {
@@ -247,8 +247,8 @@
       "quick_open": true
     },
     {
-      "weight": 100,
-      "luck": 350,
+      "weight": 75,
+      "luck": 300,
       "jeimode": "show",
       "do": [
         {
@@ -258,8 +258,8 @@
       "quick_open": true
     },
     {
-      "weight": 100,
-      "luck": 300,
+      "weight": 125,
+      "luck": 200,
       "jeimode": "show",
       "do": [
         {
@@ -270,7 +270,7 @@
     },
     {
       "weight": 30,
-      "luck": 10000,
+      "luck": 500,
       "jeimode": "show",
       "do": [
         {
@@ -281,7 +281,7 @@
     },
     {
       "weight": 100,
-      "luck": 850,
+      "luck": 300,
       "jeimode": "show",
       "do": [
         {
@@ -292,7 +292,7 @@
     },
     {
       "weight": 75,
-      "luck": 100,
+      "luck": 600,
       "jeimode": "show",
       "do": [
         {
@@ -303,7 +303,7 @@
     },
     {
       "weight": 75,
-      "luck": 200,
+      "luck": 600,
       "jeimode": "show",
       "do": [
         {
@@ -314,7 +314,7 @@
     },
     {
       "weight": 100,
-      "luck": 150,
+      "luck": 200,
       "jeimode": "show",
       "do": [
         {
@@ -324,8 +324,19 @@
       "quick_open": true
     },
     {
+      "weight": 75,
+      "luck": 400,
+      "jeimode": "show",
+      "do": [
+        {
+          "drop": "iska_utils:shadows_monocle"
+        }
+      ],
+      "quick_open": true
+    },
+    {
       "weight": 50,
-      "luck": 30,
+      "luck": 300,
       "jeimode": "show",
       "do": [
         {
@@ -335,8 +346,8 @@
       "quick_open": true
     },
     {
-      "weight": 100,
-      "luck": 200,
+      "weight": 125,
+      "luck": 300,
       "jeimode": "show",
       "do": [
         {

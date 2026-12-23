@@ -3,6 +3,7 @@ package net.unfamily.iskautils.item.custom;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.chat.Component;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.unfamily.iskalib.stage.StageRegistry;
 import net.unfamily.iskautils.Config;
 import net.unfamily.iskautils.util.ArtifactTooltipUtil;
+import net.unfamily.iskautils.util.ModUtils;
+import java.lang.reflect.Method;
 import java.util.List;
 
 /**
@@ -71,6 +74,53 @@ public class GreedyShieldItem extends Item {
 
     @Override
     public boolean isEnchantable(ItemStack stack) {
+        return false;
+    }
+
+    public static boolean isGreedyShieldInHands(Player player) {
+        return player.getMainHandItem().getItem() instanceof GreedyShieldItem
+            || player.getOffhandItem().getItem() instanceof GreedyShieldItem;
+    }
+
+    /**
+     * True when the player holds a greedy shield in main/off hand or has one in a Curios slot.
+     * Craftable curio (not an artifact): the effect also works outside Curios slots.
+     */
+    public static boolean isGreedyShieldActive(Player player) {
+        if (isGreedyShieldInHands(player)) {
+            return true;
+        }
+        if (ModUtils.isCuriosLoaded()) {
+            return hasGreedyInCurios(player);
+        }
+        return false;
+    }
+
+    private static boolean hasGreedyInCurios(Player player) {
+        try {
+            Class<?> curioApiClass = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+            Method getCuriosHelperMethod = curioApiClass.getMethod("getCuriosHelper");
+            Object curiosHelper = getCuriosHelperMethod.invoke(null);
+            Method getEquippedCurios = curiosHelper.getClass().getMethod("getEquippedCurios", LivingEntity.class);
+            Object equippedCurios = getEquippedCurios.invoke(curiosHelper, player);
+            if (equippedCurios instanceof Iterable<?> items) {
+                for (Object slotInventory : items) {
+                    Method getStacks = slotInventory.getClass().getMethod("getStacks");
+                    Object stacksHandler = getStacks.invoke(slotInventory);
+                    Method getSlots = stacksHandler.getClass().getMethod("getSlots");
+                    int slots = (Integer) getSlots.invoke(stacksHandler);
+                    for (int i = 0; i < slots; i++) {
+                        Method getStackInSlot = stacksHandler.getClass().getMethod("getStackInSlot", int.class);
+                        ItemStack stackInSlot = (ItemStack) getStackInSlot.invoke(stacksHandler, i);
+                        if (stackInSlot.getItem() instanceof GreedyShieldItem) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Curios API not available or signature changed: fall back to false
+        }
         return false;
     }
 }

@@ -9,20 +9,29 @@ import net.unfamily.iskautils.util.RegalCushionPlayerState;
 import net.unfamily.iskalib.stage.StageRegistry;
 
 /**
- * Regal Cushion — negates the first damage taken while equipped in Curios.
- * The effect is active once the recharge (config, in ticks) has finished.
- * Any damage taken — even damage negated by another mechanic, or when already
- * charged — restarts the recharge from the configured value.
+ * RETIRED: Regal Cushion no longer negates incoming damage.
+ * The effect was moved to the Shadow's Monocle with lethal-only semantics
+ * (see {@link ShadowsMonocleEffects}). This class is kept as compiling,
+ * disabled reference code for possible future reuse.
+ *
+ * Old behavior: negated the first damage taken while equipped in Curios;
+ * active once the recharge (config, in ticks) had finished; any damage taken —
+ * even damage negated by another mechanic, or when already charged — restarted
+ * the recharge from the configured value.
  */
 public final class RegalCushionEffects {
 
     private RegalCushionEffects() {}
 
     /**
-     * Called for every incoming damage instance on the player.
-     * Negates the damage if the cushion is charged, then always restarts the recharge.
+     * DISABLED (moved to Shadow's Monocle with lethal-only semantics).
+     * Kept as compiling reference; not invoked from the damage pipeline anymore.
      */
+    @SuppressWarnings("unused")
     public static void tryActivate(LivingIncomingDamageEvent event, ServerPlayer player) {
+        if (true) {
+            return; // Disabled: effect moved to ShadowsMonocleEffects
+        }
         if (Config.regalCushionCooldownTicks <= 0
                 || !ArtifactEffectGate.shouldApply(player)
                 || !StageRegistry.playerHasStage(player, ArtifactEquipStages.REGAL_CUSHION)) {

@@ -550,6 +550,9 @@ public class ModMessages {
         registrar.playToServer(net.unfamily.iskautils.network.packet.OutputPageC2SPacket.TYPE,
                 net.unfamily.iskautils.network.packet.OutputPageC2SPacket.STREAM_CODEC,
                 net.unfamily.iskautils.network.packet.OutputPageC2SPacket::handle);
+        registrar.playToServer(net.unfamily.iskautils.network.packet.OutputPagesSetC2SPacket.TYPE,
+                net.unfamily.iskautils.network.packet.OutputPagesSetC2SPacket.STREAM_CODEC,
+                net.unfamily.iskautils.network.packet.OutputPagesSetC2SPacket::handle);
         registrar.playToServer(net.unfamily.iskautils.network.packet.MarkFilterSetC2SPacket.TYPE,
                 net.unfamily.iskautils.network.packet.MarkFilterSetC2SPacket.STREAM_CODEC,
                 net.unfamily.iskautils.network.packet.MarkFilterSetC2SPacket::handle);

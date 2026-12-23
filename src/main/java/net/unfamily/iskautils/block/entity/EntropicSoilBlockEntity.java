@@ -158,10 +158,12 @@ public class EntropicSoilBlockEntity extends BlockEntity implements net.unfamily
     }
 
     private void rollNormalCooldown(RandomSource random) {
-        spawnCooldownTicks = EntropicSoilUtil.rollInclusive(
-                Config.entropicSoilSpawnIntervalMinTicks,
-                Config.entropicSoilSpawnIntervalMaxTicks,
-                random);
+        // Spawn speed multiplier speeds up natural slow spawns (default 1.3 = 30% faster);
+        // redstone accelerated spawns are not affected.
+        double mult = Math.max(0.1D, Config.entropicSoilSpawnSpeedMultiplier);
+        int min = (int) Math.max(1, Math.floor(Config.entropicSoilSpawnIntervalMinTicks / mult));
+        int max = (int) Math.max(min, Math.floor(Config.entropicSoilSpawnIntervalMaxTicks / mult));
+        spawnCooldownTicks = EntropicSoilUtil.rollInclusive(min, max, random);
     }
 
     private static boolean trySpawnAtSoil(ServerLevel level, BlockPos spawnSoil, boolean accelerated) {

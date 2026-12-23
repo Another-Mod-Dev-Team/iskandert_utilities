@@ -15,9 +15,7 @@
       "fluid": "minecraft:empty"
     },
     "ingredients": [
-      {
-        "tag": "c:slimeballs"
-      }
+      "#c:slimeballs"
     ],
     "results": [
       {

@@ -12,7 +12,7 @@ import net.unfamily.iskautils.IskaUtils;
 import net.unfamily.iskautils.block.entity.ImprovedPatternCrafterBlockEntity;
 
 /**
- * Client-to-server: cycles recursive output routing mode (1–3).
+ * Client-to-server: cycles recursive output routing mode (1–4).
  */
 public record RecursiveOutputModeC2SPacket(BlockPos pos) implements CustomPacketPayload {
 

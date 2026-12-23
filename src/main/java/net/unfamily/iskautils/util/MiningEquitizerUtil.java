@@ -4,16 +4,18 @@ import net.minecraft.world.entity.player.Player;
 import net.unfamily.iskautils.item.ModItems;
 
 /**
- * Mining Equitizer: active only when equipped in Curios (same rule as other artifacts).
+ * Mining Equitizer: craftable curio (not an artifact), so the effect also works
+ * when the item is held in hands or kept in the vanilla inventory — the Curios
+ * slot is just the recommended way to carry it.
  */
 public final class MiningEquitizerUtil {
     private MiningEquitizerUtil() {}
 
     /**
-     * True when Mining Equitizer is in a Curios slot and not the same stack in vanilla inventory or hands.
-     * Same verification as {@link net.unfamily.iskautils.events.CurioEquipStageSync}.
+     * True when Mining Equitizer is equipped in a Curios slot, held in hands,
+     * or present in the vanilla inventory.
      */
     public static boolean hasArtifact(Player player) {
-        return ArtifactActivationUtil.hasItemActiveInCurioOnly(player, ModItems.MINING_EQUITIZER.get());
+        return !CurioEquipUtil.findActiveStack(player, ModItems.MINING_EQUITIZER.get()).isEmpty();
     }
 }

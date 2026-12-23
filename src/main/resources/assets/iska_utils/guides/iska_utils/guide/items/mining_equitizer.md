@@ -15,7 +15,7 @@ categories:
 
 ## What it does
 
-An artifact for mining in harsh conditions. While worn in **Curios**, it removes the **mining speed penalty** when you're **in the water** or **flying** (not standing on solid ground).
+A **craftable curio** (not an artifact) for mining in harsh conditions. It removes the **mining speed penalty** when you're **in the water** or **flying** (not standing on solid ground). It works while worn in **Curios**, held in either hand, or simply kept in your **inventory** — wearing it in Curios is just the recommended way to carry it.
 
 ## How to obtain
 

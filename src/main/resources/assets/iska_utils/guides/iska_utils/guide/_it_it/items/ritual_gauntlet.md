@@ -15,7 +15,12 @@ categories:
 
 ## A cosa serve
 
-**Artefatto arcano** che un tempo apparteneva a un alchimista; rune dal significato ignoto lo ricoprono. Indossalo in **Curios** (mani). Mentre hai attivo un **effetto pozione**, i colpi possono proccare **danno critico bonus** — più forte se gli effetti attivi sono **negativi** che se sono **benefici** o **neutrali**. Le probabilità esatte sono nel tooltip dell'oggetto.
+**Artefatto arcano** che un tempo apparteneva a un alchimista; rune dal significato ignoto lo ricoprono. Indossalo in **Curios** (mani). Mentre hai **almeno un effetto pozione** attivo, i tuoi colpi possono proccare **danno critico bonus** (la probabilità è nel tooltip dell'oggetto):
+
+- Con **almeno un effetto positivo o neutro** attivo: i tuoi colpi infliggono **+%X** di danno sul proc.
+- Con **almeno un effetto negativo** attivo: i tuoi colpi infliggono **+%Y** di danno sul proc (il bonus maggiore).
+- **Regola chiave**: se hai almeno un effetto negativo, il bonus positivo/neutrale viene **annullato** — conta solo il bonus dei negativi.
+- **Senza effetti** attivi il guanto non fa nulla.
 
 ## Come ottenerla
 
