@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -34,14 +35,13 @@ public class DynamicPotionPlateScanner {
     private static final Map<String, PotionPlateConfig> DISCOVERED_CONFIGS = new HashMap<>();
     
     /**
-     * Loads potion plate configs from {@code data/<namespace>/load/iska_utils_plates/}.
-     * Called during mod initialization (with null RM) and may be refreshed when the server reloads datapacks.
+     * Loads potion plate configs from any {@code data/<namespace>/load/…} JSON whose
+     * {@code type} is {@code iska_utils:plates} or legacy {@code iska_utils:potion_plates}.
+     * Startup (null RM) also scans Library {@code bootstrap.datapack_paths}.
      */
     public static void loadAll(ResourceManager resourceManagerOrNull) {
         DISCOVERED_CONFIGS.clear();
-        var merged = resourceManagerOrNull != null
-                ? IskaUtilsLoadJson.collectMergedJsonForSubdir(resourceManagerOrNull, IskaUtilsLoadPaths.PLATES)
-                : IskaUtilsLoadJson.collectFromModJarOnly(IskaUtilsLoadPaths.PLATES);
+        var merged = collectPlateJson(resourceManagerOrNull);
         for (var e : IskaUtilsLoadJson.orderedEntries(merged)) {
             if (!e.getValue().isJsonObject()) {
                 continue;
@@ -49,6 +49,20 @@ public class DynamicPotionPlateScanner {
             parseConfigFile(e.getKey().toString(), e.getValue().getAsJsonObject());
         }
         LOGGER.info("Potion plate configurations loaded: {}", DISCOVERED_CONFIGS.size());
+    }
+
+    private static Map<ResourceLocation, JsonElement> collectPlateJson(ResourceManager resourceManagerOrNull) {
+        Map<ResourceLocation, JsonElement> merged = new LinkedHashMap<>();
+        if (resourceManagerOrNull != null) {
+            merged.putAll(IskaUtilsLoadJson.collectMergedJsonForType(
+                    resourceManagerOrNull, IskaUtilsLoadPaths.TYPE_PLATES));
+            merged.putAll(IskaUtilsLoadJson.collectMergedJsonForType(
+                    resourceManagerOrNull, IskaUtilsLoadPaths.TYPE_PLATES_LEGACY));
+        } else {
+            merged.putAll(IskaUtilsLoadJson.collectFromModJarOnlyForType(IskaUtilsLoadPaths.TYPE_PLATES));
+            merged.putAll(IskaUtilsLoadJson.collectFromModJarOnlyForType(IskaUtilsLoadPaths.TYPE_PLATES_LEGACY));
+        }
+        return merged;
     }
 
     public static void scanConfigDirectory() {
