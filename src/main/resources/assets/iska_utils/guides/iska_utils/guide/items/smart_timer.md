@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:smart_timer
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Smart Timer
 

@@ -2,12 +2,12 @@
 navigation:
   title: Entropy Crystal
   icon: iska_utils:entropy_crystal
-  parent: hubs/entropy_materials.md
-  position: 2
+  parent: hubs/materials.md
+  position: 30
 item_ids:
   - iska_utils:entropy_crystal
 categories:
-  - Entropy materials
+  - Materials
 ---
 # Entropy Crystal
 

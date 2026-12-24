@@ -8,7 +8,7 @@ item_ids:
   - iska_utils:structure_placer_machine
   - iska_utils:structure_saver_machine
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Structure Placer / Saver machines
 

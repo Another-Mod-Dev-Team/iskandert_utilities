@@ -17,7 +17,7 @@ Potenziamenti **netherite** endgame infusi con <ItemImage id="iska_utils:entropy
 ## Progressione
 
 1. Ottieni <ItemImage id="iska_utils:drop_of_entropy" /> **Goccia di entropia** e forgia <ItemImage id="iska_utils:entropy_crystal" /> **Cristallo di entropia** sulla <ItemImage id="iska_utils:ancient_tablet" /> **Tavoletta antica**.
-2. Ottieni un <ItemImage id="iska_utils:entropic_smithing_template" /> **Modello di forgia entropica** (usa cristallo, gocce e <ItemImage id="iska_utils:unstable_entropy_catalyst" /> **Catalizzatore di entropia instabile**).
+2. Ottieni un <ItemImage id="iska_utils:entropic_smithing_template" /> **Modello di forgia entropica** (usa cristallo, gocce e <ItemImage id="iska_utils:unstable_entropy_catalyst" /> **Catalizzatore di entropia instabile**). Il template è documentato sotto **Materiali**.
 3. Al **tavolo da forgia**: modello + oggetto **netherite** + <ItemImage id="iska_utils:entropy_crystal" /> **Cristallo di entropia** → equip entropico corrispondente.
 
 ## Panoramica set

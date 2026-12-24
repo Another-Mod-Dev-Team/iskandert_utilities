@@ -8,6 +8,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifactItem;
+import net.unfamily.iskautils.item.custom.artifact.RegalCushionItem;
 import net.unfamily.iskautils.item.custom.artifact.TheDeceptionItem;
 import net.unfamily.iskautils.util.ModUtils;
 
@@ -71,7 +72,9 @@ public class CuriosIntegration {
                 }
                 try {
                     ItemStack stack = (ItemStack) getStackMethod.invoke(event);
-                    if (stack.getItem() instanceof ArcaneArtifactItem || stack.getItem() instanceof TheDeceptionItem) {
+                    if (stack.getItem() instanceof ArcaneArtifactItem
+                            || stack.getItem() instanceof RegalCushionItem
+                            || stack.getItem() instanceof TheDeceptionItem) {
                         setResultMethod.invoke(event, allowUnequip);
                     }
                 } catch (ReflectiveOperationException e) {

@@ -9,7 +9,7 @@ categories:
 ---
 # Strumenti utili
 
-Dolly, strumenti struttura, Swiss Wrench, Scanner e Crystal Cage. Per **Equilizzatore da miniera** e altri artefatti vedi **Consegna sospetta**.
+Dolly, strumenti struttura, Swiss Wrench, Scanner, Crystal Cage, **Attivatore redstone**, bracieri, **Altare fiammeggiante**, **Guanto dell'arrampicata** e **Dislocatore portatile**. Per **Equilizzatore da miniera** e altri artefatti vedi **Consegna sospetta**.
 
 
 <SubPages icons={true} alphabetical={true} />

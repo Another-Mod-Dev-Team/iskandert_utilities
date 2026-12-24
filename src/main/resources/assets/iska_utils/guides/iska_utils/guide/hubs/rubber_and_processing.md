@@ -2,10 +2,10 @@
 navigation:
   title: Rubber and processing
   icon: iska_utils:rubber
-  parent: index.md
-  position: 12
+  parent: hubs/materials.md
+  position: 17
 categories:
-  - Rubber and processing
+  - Materials
 ---
 # Rubber and processing
 

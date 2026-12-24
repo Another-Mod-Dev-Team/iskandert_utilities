@@ -9,7 +9,7 @@ item_ids:
   - iska_utils:improved_pattern_crafter
   - iska_utils:pattern_crafter_improver
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Pattern Crafter
 
@@ -76,12 +76,12 @@ Controlla dove vanno i **risultati** del craft:
 
 | Modalità | Comportamento |
 | ---- | -------- |
-| **Res. Eject** | I risultati vanno solo negli slot **output** della macchina. Il craft si ferma se non c'è spazio. |
-| **Res. Keep** | I risultati si fondono prima negli **input**; l'overflow va in output. Si ferma se qualcosa non entra. |
-| **Res. Smart** | Fonde quanto più possibile del risultato negli input; espelle il resto. Si ferma se una parte andrebbe in overflow. |
-| **Res. Less** | Tiene negli input al massimo la quantità richiesta dal **singolo pattern più esigente** per quel tipo di oggetto; tutto ciò che supera la soglia viene espulso in output. Il craft non si blocca mai per il risultato (solo se anche l'output è pieno). |
+| **Result Eject** (`Res. Eject`) | I risultati vanno solo negli slot **output** della macchina. Il craft si ferma se non c'è spazio. |
+| **Result Keep** (`Res. Keep`) | I risultati si fondono prima negli **input**; l'overflow va in output. Si ferma se qualcosa non entra. |
+| **Result Smart** (`Res. Smart`) | Fonde quanto più possibile del risultato negli input; espelle il resto. Si ferma se una parte andrebbe in overflow. |
+| **Result Less Possible** (`Res. Less`) | Tiene negli input solo quanto **serve agli altri pattern** di quel risultato; tutto ciò che supera la soglia va in output. Gli item che inserisci tu restano negli input. Quando gli input ne contengono già abbastanza, il craft di quel pattern si ferma finché un altro pattern non li consuma. |
 
-**Esempio Res. Less**: se il pattern 1 richiede 4 assi, il pattern 2 ne richiede 2 e il pattern 3 ne richiede 8, la macchina tiene al massimo **8 assi** negli input. I risultati craft che porterebbero gli assi oltre 8 vanno dritti negli slot output. Anche gli oggetti inseriti da automazione oltre la soglia vengono espulsi attivamente al tick successivo. I tipi di oggetto non coperti da nessun filtro a lettere hanno soglia 0: vanno sempre in output.
+**Esempio Result Less Possible** (bastoni e ascia): un pattern crafta **2 tavole → 4 bastoni** in `Res. Less`, un altro pattern (l'ascia) usa **2 bastoni** come ingredienti. La macchina tiene **2 bastoni** negli input (quanto serve all'ascia), gli altri **2 bastoni** vanno negli slot output e il pattern dei bastoni si ferma. Appena l'ascia consuma i bastoni, il pattern riparte. I tipi di oggetto che nessun altro pattern usa hanno soglia 0: ogni risultato craft va allora in output (come Eject), mentre tutto ciò che inserisci a mano resta negli input.
 
 ## Pagine output attive
 
@@ -98,8 +98,8 @@ Quando un craft lascia input residui (o stack parziali):
 
 | Modalità | Comportamento |
 | ---- | -------- |
-| **Ing. Keep** | I resti provano prima gli slot **input**, poi gli output. Il craft è bloccato se non entrano. |
-| **Ing. Eject** | I resti provano prima gli slot **output**. Il craft è bloccato se non entrano. |
+| **Ingredient Keep** (`Ing. Keep`) | I resti provano prima gli slot **input**, poi gli output. Il craft è bloccato se non entrano. |
+| **Ingredient Eject** (`Ing. Eject`) | I resti provano prima gli slot **output**. Il craft è bloccato se non entrano. |
 
 ## Protezione strumenti
 

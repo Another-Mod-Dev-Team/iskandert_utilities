@@ -17,7 +17,7 @@ Endgame **netherite upgrades** infused with <ItemImage id="iska_utils:entropy_cr
 ## Progression
 
 1. Obtain <ItemImage id="iska_utils:drop_of_entropy" /> **Drop of Entropy** and forge <ItemImage id="iska_utils:entropy_crystal" /> **Entropy Crystal** on the <ItemImage id="iska_utils:ancient_tablet" /> **Ancient Tablet**.
-2. Obtain an <ItemImage id="iska_utils:entropic_smithing_template" /> **Entropic Smithing Template** (uses crystal, drops, and <ItemImage id="iska_utils:unstable_entropy_catalyst" /> **Unstable Entropy Catalyst**).
+2. Obtain an <ItemImage id="iska_utils:entropic_smithing_template" /> **Entropic Smithing Template** (uses crystal, drops, and <ItemImage id="iska_utils:unstable_entropy_catalyst" /> **Unstable Entropy Catalyst**). The template itself is documented under **Materials**.
 3. At a **smithing table**: template + **netherite** item + <ItemImage id="iska_utils:entropy_crystal" /> **Entropy Crystal** → matching entropic gear.
 
 ## Set overview

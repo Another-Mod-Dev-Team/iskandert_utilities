@@ -15,7 +15,7 @@ categories:
 
 ## Come ottenerla
 
-Prodotta dal <ItemImage id="iska_utils:knowledge_compressor" /> **Compressore della conoscenza** (sotto **World and machines**) quando il serbatoio di fluido esperienza ha abbastanza XP memorizzata.
+Prodotta dal <ItemImage id="iska_utils:knowledge_compressor" /> **Compressore della conoscenza** (sotto **Macchine utili**) quando il serbatoio di fluido esperienza ha abbastanza XP memorizzata.
 
 ## Come usarla
 

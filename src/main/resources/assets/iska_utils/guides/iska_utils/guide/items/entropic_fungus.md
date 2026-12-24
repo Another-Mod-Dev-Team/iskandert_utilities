@@ -2,12 +2,12 @@
 navigation:
   title: Entropic Fungus
   icon: iska_utils:entropic_fungus
-  parent: hubs/entropy_materials.md
-  position: 1
+  parent: hubs/materials.md
+  position: 33
 item_ids:
   - iska_utils:entropic_fungus
 categories:
-  - Entropy materials
+  - Materials
 ---
 # Entropic Fungus
 

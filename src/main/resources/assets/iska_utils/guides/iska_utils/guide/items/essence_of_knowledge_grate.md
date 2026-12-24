@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:essence_of_knoledge_grate
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Essence of Knowledge Grate
 

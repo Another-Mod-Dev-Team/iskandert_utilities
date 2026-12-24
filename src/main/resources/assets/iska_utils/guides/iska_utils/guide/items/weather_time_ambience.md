@@ -9,7 +9,7 @@ item_ids:
   - iska_utils:weather_alterer
   - iska_utils:time_alterer
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Weather, time, and ambience
 

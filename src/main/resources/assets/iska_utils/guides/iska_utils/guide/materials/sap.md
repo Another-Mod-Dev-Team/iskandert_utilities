@@ -16,7 +16,7 @@ categories:
 ## Obtaining
 
 - Tap **filled rubber logs** with a **Tree Tap** or **Electric Tree Tap**.
-- Automate with a **Rubber Sap Extractor** (see **Rubber and processing**).
+- Automate with a **Rubber Sap Extractor** (see the **Rubber and processing** hub under **Materials**).
 
 ## Uses
 

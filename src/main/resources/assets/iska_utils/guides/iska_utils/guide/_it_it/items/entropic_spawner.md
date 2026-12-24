@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:entropic_spawner
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Spawner entropizzato
 
@@ -79,7 +79,7 @@ Stessa famiglia delle altre macchine Iska, incluso **Pulse** su questo blocco:
 
 ## Automazione
 
-Slot modulo e carburante accettano **hopper e tubi oggetti**. Rompendo il blocco cadono moduli e carburante memorizzati.
+Lo slot carburante accetta **hopper e tubi oggetti**. Rompendo il blocco cadono moduli e carburante memorizzati.
 
 ## Suggerimenti
 

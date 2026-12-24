@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:fan
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Modular Fan
 

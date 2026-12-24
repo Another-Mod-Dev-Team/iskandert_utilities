@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:collecting_crate
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Collecting Crate
 

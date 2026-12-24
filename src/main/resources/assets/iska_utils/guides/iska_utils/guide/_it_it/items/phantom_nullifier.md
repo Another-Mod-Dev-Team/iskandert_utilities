@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:phantom_nullifier
 categories:
-    - World and machines
+    - Useful machines
 ---
 # Nullificatore Fantasma
 

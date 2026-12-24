@@ -85,7 +85,13 @@ public class PatternCrafterBlock extends BaseEntityBlock {
                     public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
                         return new ImprovedPatternCrafterMenu(id, inv, entity);
                     }
-                }, pos);
+                }, buf -> {
+                    // The Consumer replaces the default extra data entirely: write the
+                    // BlockPos explicitly, then the synced key input count so the client
+                    // menu builds identical ContainerData indices (active pages field).
+                    buf.writeBlockPos(pos);
+                    buf.writeInt(crafter.getEffectiveKeyInputCount());
+                });
             }
         }
 

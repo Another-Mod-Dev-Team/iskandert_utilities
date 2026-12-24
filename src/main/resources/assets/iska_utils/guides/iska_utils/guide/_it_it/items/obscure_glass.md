@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:obscure_glass
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Vetro oscuro
 

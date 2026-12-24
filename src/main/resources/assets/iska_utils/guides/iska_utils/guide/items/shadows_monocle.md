@@ -15,7 +15,7 @@ categories:
 
 ## What it does
 
-An **arcane artifact** worn in the **Curios head slot** (rendered on the player model).
+An **arcane artifact** worn in a **Curios slot** (rendered on the player model when equipped).
 
 - Saves you from **lethal damage only**: when a hit would kill you (your health is lower than or equal to the incoming damage), the damage is **fully negated** and you survive with your current health.
 - Non-lethal hits are ignored: the monocle does nothing for them.

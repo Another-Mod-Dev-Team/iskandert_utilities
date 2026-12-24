@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:angel_block
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Angel Block
 

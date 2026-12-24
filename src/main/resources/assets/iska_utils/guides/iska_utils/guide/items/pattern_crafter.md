@@ -9,7 +9,7 @@ item_ids:
   - iska_utils:improved_pattern_crafter
   - iska_utils:pattern_crafter_improver
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Pattern Crafter
 
@@ -76,12 +76,12 @@ Controls where craft **results** go:
 
 | Mode | Behavior |
 | ---- | -------- |
-| **Res. Eject** | Results go only to machine **output** slots. Crafting stops if there is no space. |
-| **Res. Keep** | Results merge into **inputs** first; overflow goes to output. Stops if anything cannot fit. |
-| **Res. Smart** | Merge as much of the result into inputs as fits; eject the rest. Stops if any part would overflow. |
-| **Res. Less** | Keeps in inputs at most the amount the **most demanding single pattern** requires for that item type; everything beyond the threshold is ejected to output. Crafting never blocks on the result (only if the output is also full). |
+| **Result Eject** (`Res. Eject`) | Results go only to machine **output** slots. Crafting stops if there is no space. |
+| **Result Keep** (`Res. Keep`) | Results merge into **inputs** first; overflow goes to output. Stops if anything cannot fit. |
+| **Result Smart** (`Res. Smart`) | Merge as much of the result into inputs as fits; eject the rest. Stops if any part would overflow. |
+| **Result Less Possible** (`Res. Less`) | Keeps in the inputs only what **other patterns need** of that result; everything beyond that threshold goes to output. Items you insert stay in the inputs. When the inputs already hold enough of the result, crafting of that pattern pauses until another pattern consumes it. |
 
-**Res. Less example**: if pattern 1 needs 4 planks, pattern 2 needs 2 and pattern 3 needs 8, the machine keeps at most **8 planks** in the inputs. Craft results that would push the stored planks above 8 go straight to the output slots. Items pushed in by automation beyond the threshold are also actively ejected on the next tick. Item types not covered by any letter filter have threshold 0, so they always route to output.
+**Result Less Possible example** (sticks and axe): one pattern crafts **2 planks → 4 sticks** in `Res. Less`, another pattern (the axe) uses **2 sticks** as ingredients. The machine keeps **2 sticks** in the inputs (what the axe needs), the extra **2 sticks** go to the output slots, and the stick pattern pauses. As soon as the axe consumes the sticks, the stick pattern crafts again. Item types no other pattern uses have threshold 0: every craft result then goes to the output slots (like Eject), while anything you insert by hand stays in the inputs.
 
 ## Active output pages
 
@@ -98,8 +98,8 @@ When a craft leaves leftover inputs (or partial stacks):
 
 | Mode | Behavior |
 | ---- | -------- |
-| **Ing. Keep** | Remainders try **input** slots first, then outputs. Crafting is blocked if they do not fit. |
-| **Ing. Eject** | Remainders try **output** slots first. Crafting is blocked if they do not fit. |
+| **Ingredient Keep** (`Ing. Keep`) | Remainders try **input** slots first, then outputs. Crafting is blocked if they do not fit. |
+| **Ingredient Eject** (`Ing. Eject`) | Remainders try **output** slots first. Crafting is blocked if they do not fit. |
 
 ## Tool safeguard
 

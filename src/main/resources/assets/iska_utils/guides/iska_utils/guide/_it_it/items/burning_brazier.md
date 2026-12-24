@@ -2,12 +2,13 @@
 navigation:
   title: Burning Brazier
   icon: iska_utils:burning_brazier
-  parent: hubs/combat_and_travel.md
+  parent: hubs/tools_and_scanner.md
   position: 22
 item_ids:
   - iska_utils:burning_brazier
 categories:
-  - Combat and travel---
+  - Useful tools
+---
 
 # Burning Brazier
 

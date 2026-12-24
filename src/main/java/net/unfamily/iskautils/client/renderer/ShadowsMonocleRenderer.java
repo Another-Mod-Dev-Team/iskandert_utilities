@@ -22,10 +22,10 @@ import net.unfamily.iskautils.util.ModUtils;
 
 /**
  * Client layer that renders the Shadow's Monocle on the player's head when it is
- * equipped in the Curios HEAD slot. Uses the vanilla helmet armor model (head+hat
- * parts, armor UV layout) with an armor cutout-no-cull render type so the texture's
- * transparent pixels are preserved (never solid). The rest of the model stays
- * invisible; pose is copied from the parent player model.
+ * equipped in ANY Curios slot (effects use the same rule). Uses the vanilla helmet
+ * armor model (head+hat parts, armor UV layout) with an armor cutout-no-cull render
+ * type so the texture's transparent pixels are preserved (never solid). The rest of
+ * the model stays invisible; pose is copied from the parent player model.
  */
 @net.neoforged.api.distmarker.OnlyIn(Dist.CLIENT)
 public final class ShadowsMonocleRenderer
@@ -33,7 +33,6 @@ public final class ShadowsMonocleRenderer
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             IskaUtils.MOD_ID, "textures/models/armor/shadows_monocle_layer_1.png");
-    private static final String CURIOS_HEAD_SLOT = "head";
 
     private final HumanoidArmorModel<AbstractClientPlayer> model;
 
@@ -83,8 +82,8 @@ public final class ShadowsMonocleRenderer
         if (!ModUtils.isCuriosLoaded()) {
             return;
         }
-        boolean worn = net.unfamily.iskautils.util.CurioEquipUtil.isEquippedInCuriosSlot(
-                player, ModItems.SHADOWS_MONOCLE.get(), CURIOS_HEAD_SLOT);
+        boolean worn = net.unfamily.iskautils.util.CurioEquipUtil.isEquippedInAnyCuriosSlot(
+                player, ModItems.SHADOWS_MONOCLE.get());
         if (!worn) {
             return;
         }

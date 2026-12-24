@@ -12,10 +12,10 @@ import net.unfamily.iskautils.util.ArtifactTooltipUtil;
 import java.util.List;
 
 /**
- * Shadow's Monocle — arcane artifact worn in the Curios HEAD slot (rendered on the
- * player model). Not a vanilla helmet: equipability comes from the Curios head tag.
- * Tooltip: lore line + green tech lines only (effect description and dynamic
- * recharge duration); no equip/curio mentions in the tooltip itself.
+ * Shadow's Monocle — arcane artifact worn in any Curios slot (rendered on the
+ * player model when equipped). Not a vanilla helmet: equipability comes from the
+ * Curios head tag. Tooltip: lore line + green tech lines only (effect description
+ * and dynamic recharge duration); no equip/curio mentions in the tooltip itself.
  */
 public class ShadowsMonocleItem extends ArcaneArtifactItem {
 
@@ -31,6 +31,7 @@ public class ShadowsMonocleItem extends ArcaneArtifactItem {
         ArtifactTooltipUtil.addTechLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc1");
         ArtifactTooltipUtil.addTechLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc2",
                 ArtifactBalanceFormat.durationFromTicks(Config.shadowsMonocleGraceTicks));
+        ArtifactTooltipUtil.addTechLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc3");
     }
 
     /** Accessor for pipeline checks without a hard dependency on the item class. */

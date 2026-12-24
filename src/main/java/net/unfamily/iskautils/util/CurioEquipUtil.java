@@ -230,6 +230,47 @@ public final class CurioEquipUtil {
         return false;
     }
 
+    /**
+     * True when {@code item} is equipped in ANY Curios slot (no slot-type filter).
+     * Used by client render layers without knowing which slot type the server synced.
+     * Matches by item type; on any API mismatch or when Curios is absent it safely
+     * returns false.
+     */
+    public static boolean isEquippedInAnyCuriosSlot(Player player, Item item) {
+        if (player == null || item == null || !ModUtils.isCuriosLoaded() || !ensureInventoryApi()) {
+            return false;
+        }
+        try {
+            Object curiosInventoryOpt = getCuriosInventoryMethod.invoke(null, player);
+            if (!(curiosInventoryOpt instanceof Optional<?> opt) || opt.isEmpty()) {
+                return false;
+            }
+            Object curiosInventory = opt.get();
+            Method getCurios = curiosInventory.getClass().getMethod("getCurios");
+            Object curiosMap = getCurios.invoke(curiosInventory);
+            if (!(curiosMap instanceof Map<?, ?> map)) {
+                return false;
+            }
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                Object slotInventory = entry.getValue();
+                Method getStacks = slotInventory.getClass().getMethod("getStacks");
+                Object stacksHandler = getStacks.invoke(slotInventory);
+                Method getSlots = stacksHandler.getClass().getMethod("getSlots");
+                int slots = (Integer) getSlots.invoke(stacksHandler);
+                Method getStackInSlot = stacksHandler.getClass().getMethod("getStackInSlot", int.class);
+                for (int i = 0; i < slots; i++) {
+                    ItemStack stack = (ItemStack) getStackInSlot.invoke(stacksHandler, i);
+                    if (stack != null && !stack.isEmpty() && stack.getItem() == item) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Curios not ready or API mismatch; avoid per-tick logging.
+        }
+        return false;
+    }
+
     private static boolean isInCuriosSlots(Player player, Item item) {
         final boolean[] found = {false};
         forEachEquippedCurioStack(player, stack -> {

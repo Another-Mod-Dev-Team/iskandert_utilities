@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:hellfire_igniter
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Accendifuoco infernale
 
