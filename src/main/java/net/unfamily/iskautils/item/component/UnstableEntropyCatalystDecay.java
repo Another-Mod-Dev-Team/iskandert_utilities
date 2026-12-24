@@ -4,8 +4,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.unfamily.iskautils.Config;
 
 public final class UnstableEntropyCatalystDecay {
@@ -36,12 +34,9 @@ public final class UnstableEntropyCatalystDecay {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         tag.putInt(NBT_REMAINING, Math.max(0, ticks));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(calcTintRgb(stack)));
-        TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        stack.set(DataComponents.TOOLTIP_DISPLAY, display.withHidden(DataComponents.DYED_COLOR, true));
     }
 
-    private static int calcTintRgb(ItemStack stack) {
+    public static int calcTintRgb(ItemStack stack) {
         float t = Math.min(1f, Math.max(0f, instability(stack)));
         java.util.List<Integer> colors = Config.unstableEntropyCatalystDecayTintColors;
         if (colors == null || colors.isEmpty()) {

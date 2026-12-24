@@ -1141,12 +1141,6 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
             entity.setChanged();
         }
 
-        // Res. Less: actively eject input excess beyond the per-pattern retention threshold
-        // (also covers items pushed in by automation between crafts).
-        if (entity.hasAnyPatternInLessMode()) {
-            entity.ejectExcessInputs();
-        }
-
         // Stay entirely idle until inventory/filter state changes.
         if (entity.craftIdleUntilChange || !entity.hasAnyInputFilterActive() || !entity.hasAnyMachineInput()) {
             entity.logPerf("serverTick.idle_skip", tickStartNs);
@@ -1399,9 +1393,22 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
                 continue;
             }
 
+            // Result Less Possible skip: when the threshold for this result is > 0 and
+            // the inputs already hold at least the threshold amount, this pattern has
+            // nothing to add (its demand is fully covered): treat like NO_MATCH and
+            // let the next pattern (e.g. the axe consuming the sticks) proceed.
+            // Threshold 0 means no other pattern uses this result: Less Possible then
+            // behaves like Eject (everything to output) and the craft may continue.
+            int resultMode = pattern.getResultMode();
+            if (resultMode == PatternData.RESULT_MODE_LESS) {
+                int threshold = computeLessTargetCount(result);
+                if (threshold > 0 && countInputItemsOfType(result) >= threshold) {
+                    return CraftBlockReason.NO_MATCH;
+                }
+            }
+
             // Space check: must fit result + remainders; never drop anything.
             NonNullList<ItemStack> remainingItemsSim = recipe.get().value().getRemainingItems(craftingInput);
-            int resultMode = pattern.getResultMode();
             int ingredientMode = pattern.getIngredientMode();
             if (!canAcceptAfterVirtualCraft(result, reservedSlotForCell, remainingItemsSim, resultMode, ingredientMode)) {
                 return CraftBlockReason.STORAGE_FULL;
@@ -1561,11 +1568,14 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
     // ===== Res. Less (result mode 4) =====
 
     /**
-     * Retention threshold for an item type in Less mode: the maximum number of
-     * grid cells sharing one letter filter that matches this item type, computed
-     * per single pattern and then maximized across all effective patterns.
-     * Example: pattern 1 uses 4 planks, pattern 2 uses 2, pattern 3 uses 8 -> T(planks) = 8.
-     * Letters without an assigned filter (wildcards) do not contribute (T stays 0 -> everything ejects).
+     * Retention threshold for an item type in Result Less Possible mode: how many
+     * of this item the OTHER patterns need as ingredients. Per pattern, all grid
+     * cells whose letter filter matches the item type are SUMMED (two different
+     * letters requesting the same item add up); the threshold is the MAXIMUM
+     * across all effective patterns. Letters without an assigned filter
+     * (wildcards) do not contribute (threshold stays 0).
+     * Example: sticks — the axe pattern requests 2 sticks, the stick pattern does
+     * not use them as ingredients -> T(sticks) = 2.
      */
     private int computeLessTargetCount(ItemStack type) {
         if (type == null || type.isEmpty()) return 0;
@@ -1582,18 +1592,19 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
                     letterCells.merge(letter, 1, Integer::sum);
                 }
             }
-            // Max cell count among letters whose filter matches this item type
+            // Sum the cells of every letter whose filter matches this item type,
+            // then keep the maximum across patterns
+            int patternSum = 0;
             for (Map.Entry<Integer, Integer> entry : letterCells.entrySet()) {
-                int cells = entry.getValue();
-                if (cells <= target) continue;
                 List<String> accepted = getAcceptedItemsForLetter(entry.getKey());
                 for (String filter : accepted) {
                     if (DeepDrawerItemFilter.matchesFilterEntry(type, filter, registryAccess)) {
-                        target = cells;
+                        patternSum += entry.getValue();
                         break;
                     }
                 }
             }
+            target = Math.max(target, patternSum);
         }
         return target;
     }
@@ -1610,45 +1621,6 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
             }
         }
         return count;
-    }
-
-    /**
-     * True when at least one effective pattern uses the Less result mode.
-     */
-    private boolean hasAnyPatternInLessMode() {
-        int patternCount = getEffectivePatternCount();
-        for (int p = 0; p < patternCount; p++) {
-            if (patterns.get(p).getResultMode() == PatternData.RESULT_MODE_LESS) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Res. Less active ejection: scans all input slots; for every item type with a
-     * retention threshold > 0, extracts the amount beyond the threshold and pushes it
-     * to the output slots. If the output has no room, the excess stays in the inputs
-     * (nothing is dropped). Item types with threshold 0 (no matching letter filter)
-     * are left alone: they are legitimate ingredients for wildcard patterns.
-     */
-    private void ejectExcessInputs() {
-        for (int i = 0; i < inputHandler.getSlots(); i++) {
-            ItemStack slot = inputHandler.getStackInSlot(i);
-            if (slot.isEmpty()) continue;
-            int threshold = computeLessTargetCount(slot);
-            if (threshold <= 0) continue;
-            int excess = slot.getCount() - threshold;
-            if (excess <= 0) continue;
-            ItemStack ejected = inputHandler.extractItem(i, excess, false);
-            if (!ejected.isEmpty()) {
-                // Output full: keep the excess in the same input slot (no drops, no dupes)
-                ItemStack rest = insertIntoActiveOutput(ejected, false);
-                if (!rest.isEmpty()) {
-                    inputHandler.insertItem(i, rest, false);
-                }
-            }
-        }
     }
 
     /**
@@ -1901,8 +1873,8 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
             }
             if (!rest.isEmpty()) return false;
         } else if (resultMode == PatternData.RESULT_MODE_LESS) {
-            // Less: keep in inputs at most the max a single pattern requires for this
-            // item type; everything beyond that threshold goes to output slots.
+            // Less: keep in inputs at most the threshold (what the other patterns need
+            // of this item type); everything beyond that threshold goes to output slots.
             // Crafting never blocks for the result itself (unlike Keep/Smart): if the
             // output has no room either, the craft is blocked (nothing is dropped).
             int allowed = Math.max(0, computeLessTargetCount(result) - countInputItemsOfType(result));
@@ -1971,7 +1943,8 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
      * mode 1 Eject = output only;
      * mode 2 Keep = input slots ONLY (no output fallback; blocked upstream if it does not fit);
      * mode 3 Smart = input slots first; excess (or full inputs) overflows to output slots;
-     * mode 4 Less = keep in inputs up to the per-pattern threshold; everything else goes to output.
+     * mode 4 Less = keep in inputs up to the threshold (other patterns' demand for
+     * this result); everything else goes to output.
      */
     private void routeCraftResult(ItemStack result, int resultMode) {
         if (resultMode == 1) {
@@ -2172,8 +2145,24 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
         pulseCraftPending = input.getBooleanOr("pulseCraftPending", false);
         autoclearVariables = input.getBooleanOr("autoclearVariables", true);
         currentPatternIndex = input.getIntOr("currentPattern", 0);
-        activeOutputPages = Math.max(1, Math.min(Math.max(1, (getOutputSlotCount() + 8) / 9),
-                input.getIntOr("activeOutputPages", 1)));
+        // Legacy migration: saves from before the active-pages feature never wrote the
+        // key (-1 sentinel). Infer pages from the highest used output slot (item OR mark):
+        // unlock up to the page containing it, even if earlier pages are empty. Saves that
+        // DO have the key are clamped normally (user choice is respected).
+        int savedPages = input.getIntOr("activeOutputPages", -1);
+        if (savedPages == -1) {
+            int lastUsed = -1;
+            for (int i = 0; i < outputHandler.getSlots(); i++) {
+                if (!outputHandler.getStackInSlot(i).isEmpty()
+                        || (i < markOutputFilters.size() && !markOutputFilters.get(i).isEmpty())) {
+                    lastUsed = i;
+                }
+            }
+            int maxPages = Math.max(1, (getOutputSlotCount() + 8) / 9);
+            activeOutputPages = lastUsed >= 0 ? Math.max(1, Math.min(maxPages, (lastUsed / 9) + 1)) : 1;
+        } else {
+            activeOutputPages = Math.max(1, Math.min(Math.max(1, (getOutputSlotCount() + 8) / 9), savedPages));
+        }
         ownerPlayerUuid = BlockCraftOwner.read(input);
 
         patterns.clear();

@@ -9,7 +9,7 @@ item_ids:
   - iska_utils:portable_shop
   - iska_utils:auto_shop
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Shop, Portable Shop, and Auto Shop
 

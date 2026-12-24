@@ -2,12 +2,12 @@
 navigation:
   title: Dislocatore portatile
   icon: iska_utils:portable_dislocator
-  parent: hubs/combat_and_travel.md
+  parent: hubs/tools_and_scanner.md
   position: 20
 item_ids:
   - iska_utils:portable_dislocator
 categories:
-  - Combat and travel
+  - Useful tools
 ---
 # Dislocatore portatile
 

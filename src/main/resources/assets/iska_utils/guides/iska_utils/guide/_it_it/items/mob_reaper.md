@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:mob_reaper
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Mietitrice di mob
 
@@ -58,7 +58,7 @@ Usa **un solo tipo di modulo danno** alla volta: **Normale** (impilabile) **oppu
   <ItemIcon id="iska_utils:experience_module" />
 </ItemGrid>
 
-L'inventario moduli è compatibile con **hopper / tubi**. Vedi **Moduli** → **Moduli per la Mietitrice di mob**.
+Vedi **Moduli** → **Moduli per la Mietitrice di mob**.
 
 ## Redstone
 

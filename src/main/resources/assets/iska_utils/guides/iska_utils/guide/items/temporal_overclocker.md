@@ -8,7 +8,7 @@ item_ids:
   - iska_utils:temporal_overclocker
   - iska_utils:temporal_overclocker_chip
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Temporal Overclocker
 

@@ -6,6 +6,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.unfamily.iskautils.util.ModWoodTypes;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.unfamily.iskautils.IskaUtils;
@@ -57,6 +58,13 @@ public final class IskaUtilsClientModEvents {
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         net.unfamily.iskautils.client.renderer.ShadowsMonocleRenderer.register(event);
+    }
+
+    @SubscribeEvent
+    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(IskaUtils.MOD_ID, "unstable_entropy_catalyst"),
+                UnstableEntropyCatalystTint.MAP_CODEC);
     }
 
     @SubscribeEvent

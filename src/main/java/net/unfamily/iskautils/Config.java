@@ -616,7 +616,7 @@ public class Config {
             .define("200_unstable_entropy_catalyst_decay_kills_player", false);
 
     private static final ModConfigSpec.IntValue UNSTABLE_ENTROPY_CATALYST_DECAY_TICKS = BUILDER
-            .comment("Ticks until unstable_entropy_catalyst decays in player inventory (0 = disabled). Default 600 = 30 seconds.")
+            .comment("Ticks until unstable_entropy_catalyst decays in player inventory (0 = disabled). Default 0.")
             .defineInRange("110_unstable_entropy_catalyst_decay_ticks", 0, 0, Integer.MAX_VALUE);
 
     private static final ModConfigSpec.ConfigValue<String> UNSTABLE_ENTROPY_CATALYST_DECAY_TINTS = BUILDER

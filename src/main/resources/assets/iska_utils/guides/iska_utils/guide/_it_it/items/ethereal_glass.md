@@ -9,7 +9,7 @@ item_ids:
   - iska_utils:ethereal_glass_pane
   - iska_utils:ethereal_obscure_glass
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Vetro etereo
 

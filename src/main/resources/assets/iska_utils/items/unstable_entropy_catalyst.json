@@ -4,12 +4,11 @@
     "model": "iska_utils:item/unstable_entropy_catalyst",
     "tints": [
       {
-        "type": "minecraft:dye",
-        "default": -6265536
-      },
-      {
         "type": "minecraft:constant",
         "value": -1
+      },
+      {
+        "type": "iska_utils:unstable_entropy_catalyst"
       }
     ]
   }

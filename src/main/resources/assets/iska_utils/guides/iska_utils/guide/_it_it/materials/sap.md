@@ -16,7 +16,7 @@ categories:
 ## Ottenimento
 
 - Raccogli da **tronchi di gomma pieni** con **Tree Tap** o **Electric Tree Tap**.
-- Automatizza con **Rubber Sap Extractor** (vedi **Gomma e lavorazione**).
+- Automatizza con **Rubber Sap Extractor** (vedi hub **Gomma e lavorazione** sotto **Materiali**).
 
 ## Usi
 

@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:mob_reaper
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Mob Reaper
 
@@ -58,7 +58,7 @@ Use **one damage module type** at a time: **Normal** (stackable) **or** **Lethal
   <ItemIcon id="iska_utils:experience_module" />
 </ItemGrid>
 
-Module inventory is **hopper / pipe** compatible. See **Modules** → **Mob Reaper modules**.
+See **Modules** → **Mob Reaper modules**.
 
 ## Redstone
 

@@ -97,6 +97,7 @@ public class IskaUtils {
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerEntityRenderers);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerParticleProviders);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerModelLoaders);
+            modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerItemTintSources);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::addPlayerLayers);
             // Fluid models: hooked by IskaLibLiquids via IskaLibConsumerClientHooks
 

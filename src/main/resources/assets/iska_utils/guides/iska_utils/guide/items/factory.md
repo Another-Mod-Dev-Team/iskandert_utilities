@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:factory
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Factory
 

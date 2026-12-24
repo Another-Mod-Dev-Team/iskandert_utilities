@@ -2,12 +2,12 @@
 navigation:
   title: Ghost Brazier
   icon: iska_utils:ghost_brazier
-  parent: hubs/combat_and_travel.md
+  parent: hubs/tools_and_scanner.md
   position: 30
 item_ids:
   - iska_utils:ghost_brazier
 categories:
-  - Combat and travel
+  - Useful tools
 ---
 # Ghost Brazier
 

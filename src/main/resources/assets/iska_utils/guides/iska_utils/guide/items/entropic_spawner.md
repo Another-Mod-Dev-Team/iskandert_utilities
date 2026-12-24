@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:entropic_spawner
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Entropised Spawner
 
@@ -79,7 +79,7 @@ Same family as other Iska machines, including **Pulse** on this block:
 
 ## Automation
 
-Module and fuel slots accept **hoppers and item pipes**. Breaking the block drops stored modules and fuel.
+Fuel slot accepts **hoppers and item pipes**. Breaking the block drops stored modules and fuel.
 
 ## Tips
 

@@ -15,7 +15,7 @@ categories:
 
 ## Obtaining
 
-Produced by the <ItemImage id="iska_utils:knowledge_compressor" /> **Knowledge Compressor** (under **World and machines**) when its experience fluid tank has enough stored XP.
+Produced by the <ItemImage id="iska_utils:knowledge_compressor" /> **Knowledge Compressor** (under **Useful machines**) when its experience fluid tank has enough stored XP.
 
 ## How to use
 

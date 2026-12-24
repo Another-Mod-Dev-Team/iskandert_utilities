@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:flight_nullifier
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Annullatore di volo
 

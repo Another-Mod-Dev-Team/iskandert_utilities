@@ -2,12 +2,12 @@
 navigation:
   title: Catalizzatore di entropia instabile
   icon: iska_utils:unstable_entropy_catalyst
-  parent: hubs/entropy_materials.md
-  position: 3
+  parent: hubs/materials.md
+  position: 31
 item_ids:
   - iska_utils:unstable_entropy_catalyst
 categories:
-  - Entropy materials
+  - Materials
 ---
 # Catalizzatore di entropia instabile
 
@@ -17,7 +17,7 @@ Materiale entropico molto instabile creato sulla <ItemImage id="iska_utils:ancie
 
 ## Decadimento
 
-In inventario **decade** nel tempo (circa mezzo minuto di default). Il tooltip mostra una **barra di stabilità**; l'icona cambia col peggioramento.
+Il decadimento è configurabile. Di default è **disattivato** (`0` tick): il catalizzatore non scompare e l'icona resta **bianca**. Se è attivo, scorre mentre l'oggetto è in inventario. Il tooltip mostra una **barra di stabilità**; l'icona cambia col peggioramento.
 
 A decadimento completo l'oggetto **scompare**. Su alcuni server il decadimento può essere letale — leggi l'avviso rosso nel tooltip.
 

@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:ethereal_frame
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Ethereal Frame
 

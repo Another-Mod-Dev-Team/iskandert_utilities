@@ -2,12 +2,12 @@
 navigation:
   title: Unstable Entropy Catalyst
   icon: iska_utils:unstable_entropy_catalyst
-  parent: hubs/entropy_materials.md
-  position: 3
+  parent: hubs/materials.md
+  position: 31
 item_ids:
   - iska_utils:unstable_entropy_catalyst
 categories:
-  - Entropy materials
+  - Materials
 ---
 # Unstable Entropy Catalyst
 
@@ -17,7 +17,7 @@ A highly unstable entropy material crafted on the <ItemImage id="iska_utils:anci
 
 ## Decay
 
-While it sits in your inventory, it **decays** over time (about half a minute by default). The tooltip shows a **stability bar**; the icon changes as it worsens.
+Decay is configurable. By default it is **disabled** (`0` ticks): the catalyst does not vanish, and the icon stays **white**. When decay is enabled, it ticks down while the item sits in your inventory. The tooltip shows a **stability bar**; the icon changes as it worsens.
 
 When it fully decays, the item **vanishes**. On some servers, decay can be lethal — read the red warning on the tooltip.
 

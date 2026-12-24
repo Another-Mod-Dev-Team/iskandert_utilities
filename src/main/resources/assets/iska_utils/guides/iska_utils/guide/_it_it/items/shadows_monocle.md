@@ -15,7 +15,7 @@ categories:
 
 ## A cosa serve
 
-**Artefatto arcano** da indossare nello **slot testa di Curios** (renderizzato sul modello del giocatore).
+**Artefatto arcano** da indossare in uno **slot Curios** (renderizzato sul modello del giocatore quando equipaggiato).
 
 - Ti salva **solo dai danni letali**: quando un colpo ti ucciderebbe (la tua salute è minore o uguale al danno in arrivo), il danno viene **annullato completamente** e sopravvivi con la salute corrente.
 - I colpi non letali vengono ignorati: il monocolo non fa nulla per loro.

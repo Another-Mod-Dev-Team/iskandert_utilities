@@ -2,13 +2,12 @@
 navigation:
   title: Template di forgiatura entropico
   icon: iska_utils:entropic_smithing_template
-  parent: hubs/entropic_gear.md
-  position: 0
+  parent: hubs/materials.md
+  position: 32
 item_ids:
   - iska_utils:entropic_smithing_template
 categories:
-  - Entropy materials
-  - Entropic gear
+  - Materials
 ---
 # Template di forgiatura entropico
 

@@ -26,7 +26,7 @@ import net.unfamily.iskautils.pattern.PatternData;
  * Slot layout (item render positions) for 340×270 GUI — coords match baked slot interiors:
  *   - Input filter / variables:  9 x 2 at (90, 47) [paginated]
  *   - Upgrade slots:             stacked at (12, 207/225/243) [manual only; SINGLE_SLOT blit]
- *   - Output slots:              3x3 at (266, 167) [above page/Mark Output; Mark Output @ hotbar]
+ *   - Output slots:              3x3 at (266, 149) [above navigator/pages/Mark Output; Mark Output @ hotbar]
  *   - Machine input inventory:   9x3 at (90, 117)
  *   - Player inventory:          9x3 at (90, 185)
  *   - Player hotbar:             9x1 at (90, 243)
@@ -63,7 +63,9 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
     public static final int OUTPUT_CTRL_H = 14;
     public static final int MARK_OUTPUT_H = 12;
     public static final int MARK_OUTPUT_Y = PLAYER_HOTBAR_Y;
-    public static final int OUTPUT_PAGE_Y = MARK_OUTPUT_Y - OUTPUT_COL_GAP - OUTPUT_CTRL_H;
+    /** Active output pages −/+ row sits right below the page navigator. */
+    public static final int OUTPUT_ACTIVE_Y = MARK_OUTPUT_Y - OUTPUT_COL_GAP - OUTPUT_CTRL_H;
+    public static final int OUTPUT_PAGE_Y = OUTPUT_ACTIVE_Y - OUTPUT_COL_GAP - OUTPUT_CTRL_H;
     public static final int OUTPUT_SLOT_Y = OUTPUT_PAGE_Y - OUTPUT_COL_GAP - 54;
     /** Forbidden sits a bit higher than a single gap above the output grid. */
     public static final int FORBIDDEN_Y = OUTPUT_SLOT_Y - OUTPUT_COL_GAP - 2 - OUTPUT_CTRL_H;
@@ -285,7 +287,20 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
      * in that case the position is resolved from the block the player is looking at.
      */
     public ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, @Nullable FriendlyByteBuf extraData) {
-        this(containerId, playerInventory, resolveClientBlockEntity(playerInventory, extraData), true);
+        this(containerId, playerInventory, resolveClientBlockEntity(playerInventory, extraData), true,
+                readClientEffectiveKeyInputCount(extraData));
+    }
+
+    /**
+     * Reads the effective key input count the server appended after the BlockPos.
+     * Returns -1 when absent (spectator open): the client then falls back to the
+     * client-side block entity state, keeping ContainerData indices aligned.
+     */
+    private static int readClientEffectiveKeyInputCount(@Nullable FriendlyByteBuf extraData) {
+        if (extraData != null && extraData.isReadable()) {
+            return extraData.readInt();
+        }
+        return -1;
     }
 
     /**
@@ -319,20 +334,27 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
      * Uses BlockEntity-backed ContainerData for live pattern data reads.
      */
     public ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
-        this(containerId, playerInventory, blockEntity, false);
+        this(containerId, playerInventory, blockEntity, false, -1);
     }
 
     /**
      * Unified constructor.
      * @param isClientSide true when called from the client (FriendlyByteBuf) constructor
+     * @param clientEffectiveKeyInputCount server-provided effective key input count (-1: derive client-side)
      */
-    private ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity, boolean isClientSide) {
+    private ImprovedPatternCrafterMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity, boolean isClientSide, int clientEffectiveKeyInputCount) {
         super(ModMenuTypes.IMPROVED_PATTERN_CRAFTER_MENU.get(), containerId);
 
         if (blockEntity instanceof ImprovedPatternCrafterBlockEntity pcbe) {
             this.blockEntity = pcbe;
             this.maxKeyInputs = pcbe.getMaxKeyInputs();
-            this.inputFilterSlotCount = pcbe.getEffectiveKeyInputCount();
+            // Keep client ContainerData indices identical to the server's: trust the
+            // server-sent effective count, fall back to the client block entity.
+            this.inputFilterSlotCount = isClientSide
+                    ? (clientEffectiveKeyInputCount > 0
+                            ? clientEffectiveKeyInputCount
+                            : pcbe.getEffectiveKeyInputCount())
+                    : pcbe.getEffectiveKeyInputCount();
             // Paginate by capability (maxKeyInputs), not only by current effective count.
             if (this.maxKeyInputs > 18) {
                 this.inputFilterMenuSlotCount = 18;
@@ -519,9 +541,13 @@ public class ImprovedPatternCrafterMenu extends AbstractContainerMenu {
         return patternContainerData.get(getDataAutoclearVariablesIndex()) != 0;
     }
 
-    /** Number of active output pages (1..5): crafting inserts only into active pages. */
+    /** Number of active output pages (1..max): crafting inserts only into active pages. */
     public int getSyncedActiveOutputPages() {
-        return patternContainerData.get(getDataActiveOutputPagesIndex());
+        // Client SimpleContainerData starts at 0: clamp so minus/plus states stay
+        // correct even before the first sync round-trip.
+        int val = patternContainerData.get(getDataActiveOutputPagesIndex());
+        int maxPages = Math.max(1, (getOutputSlotCount() + 8) / 9);
+        return Math.max(1, Math.min(maxPages, val));
     }
 
     /** True when the output slot at the given page (0-based) is beyond the active pages (dimmed). */

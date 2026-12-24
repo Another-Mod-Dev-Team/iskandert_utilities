@@ -39,6 +39,7 @@ public class ShadowsMonocleItem extends ArcaneArtifactItem {
                 tooltip,
                 "tooltip.iska_utils.shadows_monocle.desc2",
                 ArtifactBalanceFormat.durationFromTicks(Config.shadowsMonocleGraceTicks));
+        ArtifactTooltipUtil.addTechLine(tooltip, "tooltip.iska_utils.shadows_monocle.desc3");
     }
 
     /** Accessor for pipeline checks without a hard dependency on the item class. */

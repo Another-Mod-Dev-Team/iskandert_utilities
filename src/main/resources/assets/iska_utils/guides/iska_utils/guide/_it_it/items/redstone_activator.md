@@ -2,12 +2,12 @@
 navigation:
   title: Attivatore redstone
   icon: iska_utils:redstone_activator
-  parent: hubs/world_and_machines.md
+  parent: hubs/tools_and_scanner.md
   position: 55
 item_ids:
   - iska_utils:redstone_activator
 categories:
-  - World and machines
+  - Useful tools
 ---
 # Attivatore redstone
 

@@ -7,7 +7,7 @@ navigation:
 item_ids:
   - iska_utils:knowledge_compressor
 categories:
-  - World and machines
+  - Useful machines
 ---
 # Knowledge Compressor
 

@@ -2,12 +2,12 @@
 navigation:
   title: Blazing Altar
   icon: iska_utils:blazing_altar
-  parent: hubs/combat_and_travel.md
+  parent: hubs/tools_and_scanner.md
   position: 23
 item_ids:
   - iska_utils:blazing_altar
 categories:
-  - Combat and travel
+  - Useful tools
 ---
 # Blazing Altar
 

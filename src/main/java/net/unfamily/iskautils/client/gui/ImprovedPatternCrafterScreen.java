@@ -15,7 +15,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -651,18 +653,23 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         addRenderableWidget(prevOutputPageButton);
         addRenderableWidget(nextOutputPageButton);
 
-        // Active output pages −/+ controls: compact row above the page navigator.
+        // Active output pages −/+ controls: compact row BELOW the page navigator.
         // Crafting inserts only into the first activeOutputPages*9 output slots;
-        // extraction from every page stays allowed.
-        int pagesY = outputPageY - ImprovedPatternCrafterMenu.OUTPUT_CTRL_H - 2;
+        // extraction from every page stays allowed. Shift+click: minus -> 1 page,
+        // plus -> maximum pages.
+        int pagesY = ImprovedPatternCrafterMenu.OUTPUT_ACTIVE_Y;
         outputPagesMinusButton = Button.builder(Component.literal("−"),
-                        btn -> setActiveOutputPages(menu.getSyncedActiveOutputPages() - 1))
+                        btn -> setActiveOutputPages(isShiftDown()
+                                ? 1
+                                : menu.getSyncedActiveOutputPages() - 1))
                 .bounds(this.leftPos + OUTPUT_SIDE_BTN_X, this.topPos + pagesY, 12,
                         ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
                 .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.minus.tooltip")))
                 .build();
         outputPagesPlusButton = Button.builder(Component.literal("+"),
-                        btn -> setActiveOutputPages(menu.getSyncedActiveOutputPages() + 1))
+                        btn -> setActiveOutputPages(isShiftDown()
+                                ? getMaxActiveOutputPages()
+                                : menu.getSyncedActiveOutputPages() + 1))
                 .bounds(this.leftPos + OUTPUT_SIDE_BTN_X + OUTPUT_SIDE_BTN_W - 12, this.topPos + pagesY, 12,
                         ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
                 .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.plus.tooltip")))
@@ -1044,6 +1051,11 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         playButtonSound();
     }
 
+    /** Maximum active output pages for this crafter (Improved: 5, Normal: 3). */
+    private int getMaxActiveOutputPages() {
+        return Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
+    }
+
     private void onGridCellClick(PatternCellWidget widget) {
         if (menu.getBlockEntity() == null) return;
         int cell = widget.getCellIndex();
@@ -1108,20 +1120,12 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         int recursiveMode = menu.getSyncedRecursiveOutputMode();
         recursiveOutputButton.setMessage(Component.translatable("gui.iska_utils.recursive_outputs.button." + recursiveMode));
         recursiveOutputButton.setTooltip(Tooltip.create(
-                Component.translatable("gui.iska_utils.recursive_outputs.tooltip." + recursiveMode)
-                        .append(Component.literal("\n"))
-                        .append(Component.translatable("gui.iska_utils.cycle_hint.line1"))
-                        .append(Component.literal("\n"))
-                        .append(Component.translatable("gui.iska_utils.cycle_hint.line2"))));
+                buildMultilineTooltip("gui.iska_utils.recursive_outputs.tooltip." + recursiveMode)));
 
         int remainderMode = menu.getSyncedRemainderRoutingMode();
         remainderRoutingButton.setMessage(Component.translatable("gui.iska_utils.unused_inputs.button." + remainderMode));
         remainderRoutingButton.setTooltip(Tooltip.create(
-                Component.translatable("gui.iska_utils.unused_inputs.tooltip." + remainderMode)
-                        .append(Component.literal("\n"))
-                        .append(Component.translatable("gui.iska_utils.cycle_hint.line1"))
-                        .append(Component.literal("\n"))
-                        .append(Component.translatable("gui.iska_utils.cycle_hint.line2"))));
+                buildMultilineTooltip("gui.iska_utils.unused_inputs.tooltip." + remainderMode)));
 
         // Update pattern label button text
         int idx = menu.getCurrentPatternIndex();
@@ -1225,9 +1229,8 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
             outputPagesMinusButton.active = menu.getSyncedActiveOutputPages() > 1;
         }
         if (outputPagesPlusButton != null) {
-            int maxActivePages = Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
             outputPagesPlusButton.visible = subView == SubView.MAIN;
-            outputPagesPlusButton.active = menu.getSyncedActiveOutputPages() < maxActivePages;
+            outputPagesPlusButton.active = menu.getSyncedActiveOutputPages() < getMaxActiveOutputPages();
         }
         for (int i = 0; i < variableButtons.length; i++) {
             int slotIndex = paginated ? currentFilterPage * 18 + i : i;
@@ -1908,6 +1911,25 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         }
     }
 
+    /**
+     * Builds a tooltip from {@code <baseKey>.line1} ... {@code <baseKey>.lineN},
+     * appending lines while the key exists (same scheme as Mark Input), then the
+     * two cycle hint lines shared by the mode buttons.
+     */
+    private MutableComponent buildMultilineTooltip(String baseKey) {
+        MutableComponent tip = Component.translatable(baseKey + ".line1");
+        for (int n = 2; n <= 12; n++) {
+            String key = baseKey + ".line" + n;
+            if (!net.minecraft.client.resources.language.I18n.exists(key)) break;
+            tip = tip.append(Component.literal("\n")).append(Component.translatable(key));
+        }
+        return tip
+                .append(Component.literal("\n"))
+                .append(Component.translatable("gui.iska_utils.cycle_hint.line1"))
+                .append(Component.literal("\n"))
+                .append(Component.translatable("gui.iska_utils.cycle_hint.line2"));
+    }
+
     private void renderMarkInputTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (markInputButton != null && markInputButton.isHovered()) {
             List<Component> lines = new ArrayList<>();
@@ -1947,14 +1969,13 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         int outputPageX = OUTPUT_SIDE_BTN_X + (OUTPUT_SIDE_BTN_W - this.font.width(outputPage)) / 2;
         guiGraphics.text(this.font, outputPage, outputPageX, outputPageY, GuiTextColors.TITLE, false);
 
-        // Active output pages indicator (crafting inserts only into active pages)
+        // Active output pages indicator (crafting inserts only into active pages).
+        // Label always green; row sits below the page navigator.
         int activePages = Math.max(1, menu.getSyncedActiveOutputPages());
         String activePagesLabel = activePages + "/" + maxPages;
-        int activePagesY = ImprovedPatternCrafterMenu.OUTPUT_PAGE_Y
-                - ImprovedPatternCrafterMenu.OUTPUT_CTRL_H - 2 + 3;
+        int activePagesY = ImprovedPatternCrafterMenu.OUTPUT_ACTIVE_Y + 3;
         int activePagesX = OUTPUT_SIDE_BTN_X + (OUTPUT_SIDE_BTN_W - this.font.width(activePagesLabel)) / 2;
-        guiGraphics.text(this.font, activePagesLabel, activePagesX, activePagesY,
-                activePages < maxPages ? 0xFF5555 : GuiTextColors.TITLE, false);
+        guiGraphics.text(this.font, activePagesLabel, activePagesX, activePagesY, 0xFF55FF55, false);
     }
 
     /**
