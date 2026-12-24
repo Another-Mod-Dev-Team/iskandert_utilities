@@ -21,8 +21,6 @@ A Curios accessory that reworks how you **sleep**:
 - **Regal Well Rested**: after a **full sleep** you receive the **Regal Well Rested** buff for an **extended duration**. While active it **slowly regenerates health** — slightly weaker than the vanilla Regeneration effect.
 - As with all Curios accessories, it only works while **equipped in its Curios slot** — held in hands or kept in the inventory it has no effect.
 
-The cushion **no longer negates damage**: that protection moved to the <ItemImage id="iska_utils:shadows_monocle" /> **Shadow's Monocle** with new (lethal-only) rules.
-
 ## How to obtain
 
 Often found inside <ItemImage id="iska_utils:suspicious_delivery" /> **Suspicious Delivery** parcels.
