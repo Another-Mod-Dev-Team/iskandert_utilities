@@ -17,12 +17,8 @@ categories:
 
 **Arcane artifact** that works like a portable brazier. Places **Cursed Burning Flame** blocks under you when auto-placement is enabled (see the keybind in the tooltip). It does **not** lose durability from placing flames.
 
-Unlike most artifacts, you can use it from your **hotbar or inventory** — a **Curios** slot is optional.
+Unlike most artifacts, you can wear it in **Curios**, or keep it in your **player inventory**.
 
 ## How to obtain
 
 Often from **Suspicious Delivery**.
-
-## Note
-
-Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.

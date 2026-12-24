@@ -169,6 +169,8 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
     public void setActiveOutputPages(int pages) {
         int maxPages = Math.max(1, (getOutputSlotCount() + 8) / 9);
         this.activeOutputPages = Math.max(1, Math.min(maxPages, pages));
+        // Changing the navigable page count always returns the GUI to the first page.
+        this.guiOutputPage = 0;
         clearCraftIdle();
         setChanged();
     }
@@ -187,11 +189,12 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
     }
 
     public int getGuiOutputPage() {
-        return guiOutputPage;
+        int maxPage = Math.max(0, activeOutputPages - 1);
+        return Math.max(0, Math.min(maxPage, guiOutputPage));
     }
 
     public void setGuiOutputPage(int page) {
-        int maxPage = Math.max(0, (getOutputSlotCount() - 1) / 9);
+        int maxPage = Math.max(0, activeOutputPages - 1);
         this.guiOutputPage = Math.max(0, Math.min(maxPage, page));
     }
 
@@ -1613,9 +1616,13 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
      * Total count of items of the same type as {@code type} currently stored in the input handler.
      */
     private int countInputItemsOfType(ItemStack type) {
+        return countHandlerItemsOfType(inputHandler, type);
+    }
+
+    private static int countHandlerItemsOfType(ItemStackHandler handler, ItemStack type) {
         int count = 0;
-        for (int i = 0; i < inputHandler.getSlots(); i++) {
-            ItemStack slot = inputHandler.getStackInSlot(i);
+        for (int i = 0; i < handler.getSlots(); i++) {
+            ItemStack slot = handler.getStackInSlot(i);
             if (!slot.isEmpty() && ItemStack.isSameItem(slot, type)) {
                 count += slot.getCount();
             }
@@ -1877,32 +1884,33 @@ public class ImprovedPatternCrafterBlockEntity extends BlockEntity
             // of this item type); everything beyond that threshold goes to output slots.
             // Crafting never blocks for the result itself (unlike Keep/Smart): if the
             // output has no room either, the craft is blocked (nothing is dropped).
-            int allowed = Math.max(0, computeLessTargetCount(result) - countInputItemsOfType(result));
-            if (allowed > 0) {
-                ItemStack toKeep = rest.copyWithCount(Math.min(allowed, rest.getCount()));
+            // Count after simulated ingredient extract so the keep quota matches routeCraftResult.
+            int allowed = Math.max(0, computeLessTargetCount(result) - countHandlerItemsOfType(inputSim, result));
+            int keepCount = Math.min(allowed, rest.getCount());
+            if (keepCount > 0) {
+                ItemStack toKeep = rest.copyWithCount(keepCount);
                 for (int i = 0; i < inputSim.getSlots(); i++) {
                     toKeep = inputSim.insertItem(i, toKeep, true);
                     if (toKeep.isEmpty()) break;
                 }
                 if (!toKeep.isEmpty()) {
-                    // Threshold headroom shrank after simulating: remaining goes to output
+                    // Keep quota that did not fit in inputs goes to active output pages.
                     for (int i = 0; i < outputInsertLimit; i++) {
                         toKeep = outputSim.insertItem(i, toKeep, true);
                         if (toKeep.isEmpty()) break;
                     }
                 }
-                int kept = rest.getCount() - toKeep.getCount();
-                if (kept > 0) {
-                    rest = rest.copyWithCount(rest.getCount() - kept);
-                }
+                if (!toKeep.isEmpty()) return false;
             }
-            if (!rest.isEmpty()) {
+            int ejected = rest.getCount() - keepCount;
+            if (ejected > 0) {
+                rest = rest.copyWithCount(ejected);
                 for (int i = 0; i < outputInsertLimit; i++) {
                     rest = outputSim.insertItem(i, rest, true);
                     if (rest.isEmpty()) break;
                 }
+                if (!rest.isEmpty()) return false;
             }
-            if (!rest.isEmpty()) return false;
         } else {
             // Eject (1): output slots only.
             for (int i = 0; i < outputInsertLimit; i++) {

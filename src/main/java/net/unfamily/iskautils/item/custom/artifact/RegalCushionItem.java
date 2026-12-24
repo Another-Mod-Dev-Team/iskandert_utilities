@@ -15,7 +15,7 @@ import java.util.function.Consumer;
  * Regal Cushion — NOT an arcane artifact anymore (does not count for Calling Bell,
  * Busted Crown or arcane traits). A Curios accessory with sleep perks:
  * - Fast sleep (duration configurable in ticks);
- * - Grants the "Well Rested" buff (slow regeneration, configurable duration in
+ * - Grants the "Regal Well Rested" buff (slow regeneration, configurable duration in
  *   ticks) after a full sleep.
  * Tooltip shows no numbers for the sleep perk and an auto-formatted duration for
  * the buff; no Curios mention (equip requirements are documented in the guide).

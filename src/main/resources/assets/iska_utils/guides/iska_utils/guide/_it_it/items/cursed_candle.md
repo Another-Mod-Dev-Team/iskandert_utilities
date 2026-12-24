@@ -17,12 +17,8 @@ categories:
 
 **Artefatto arcano** che funziona come un braciere portatile. Piazza blocchi **Cursed Burning Flame** sotto di te quando il posizionamento automatico è attivo (vedi il tasto nel tooltip). **Non** perde durabilità piazzando fiamme.
 
-A differenza della maggior parte degli artefatti, puoi usarla da **hotbar o inventario** — uno slot **Curios** è opzionale.
+A differenza della maggior parte degli artefatti, puoi indossarla in **Curios**, oppure tenerla nell'**inventario del player**.
 
 ## Come ottenerla
 
 Spesso da **Consegna sospetta**.
-
-## Nota
-
-La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

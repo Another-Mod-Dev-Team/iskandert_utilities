@@ -48,7 +48,7 @@ Gli artefatti festivi (la **Caramella durevole** e le **Palle di Natale**) **non
 
 ## Curios
 
-La maggior parte degli artefatti va negli slot **Curios**. La **Candela arcana** è un'eccezione e funziona da hotbar o inventario.
+La maggior parte degli artefatti va negli slot **Curios**. La **Candela arcana** è un caso speciale: puoi indossarla in **Curios**, oppure tenerla nell'**inventario del player**.
 
 I **Materiali entropici** (tavoletta, cristalli, equip entropico) sono nell'hub sotto.
 

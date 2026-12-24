@@ -1243,7 +1243,7 @@ public class Config {
             .defineInRange("557_regal_cushion_cooldown_ticks", 600, 1, Integer.MAX_VALUE);
 
     private static final ModConfigSpec.IntValue REGAL_CUSHION_WELL_RESTED_TICKS = BUILDER
-            .comment("Duration in ticks of the 'Well Rested' effect granted after sleeping with a Regal Cushion equipped (20 ticks = 1 second).")
+            .comment("Duration in ticks of the 'Regal Well Rested' effect granted after sleeping with a Regal Cushion equipped (20 ticks = 1 second).")
             .defineInRange("557b_regal_cushion_well_rested_ticks", 6000, 1, Integer.MAX_VALUE);
 
     private static final ModConfigSpec.IntValue REGAL_CUSHION_FAST_SLEEP_TICKS = BUILDER
@@ -1314,10 +1314,6 @@ public class Config {
     private static final ModConfigSpec.IntValue REAPER_ATTACK_INTERVAL_TICKS = BUILDER
             .comment("Ticks between damage applications")
             .defineInRange("001_reaperAttackIntervalTicks", 10, 1, Integer.MAX_VALUE);
-
-    private static final ModConfigSpec.IntValue REAPER_HIT_DEPTH = BUILDER
-            .comment("Extended hit depth in blocks along FACING only; other valid faces hit the adjacent block")
-            .defineInRange("002_reaperHitDepth", 5, 1, Integer.MAX_VALUE);
 
     private static final ModConfigSpec.IntValue REAPER_NORMAL_UPGRADE_MAX = BUILDER
             .comment("Maximum normal damage modules in slot 0")
@@ -2568,7 +2564,6 @@ public class Config {
     // Mob Reaper configuration
     public static double reaperDefaultDamage;
     public static int reaperAttackIntervalTicks;
-    public static int reaperHitDepth;
     public static int reaperNormalUpgradeMax;
     public static double reaperNormalBonusPerModule;
     public static int reaperLethalUpgradeMax;
@@ -2836,7 +2831,6 @@ public class Config {
         // Mob Reaper configuration
         reaperDefaultDamage = REAPER_DEFAULT_DAMAGE.get();
         reaperAttackIntervalTicks = REAPER_ATTACK_INTERVAL_TICKS.get();
-        reaperHitDepth = REAPER_HIT_DEPTH.get();
         reaperNormalUpgradeMax = REAPER_NORMAL_UPGRADE_MAX.get();
         reaperNormalBonusPerModule = REAPER_NORMAL_BONUS_PER_MODULE.get();
         reaperLethalUpgradeMax = REAPER_LETHAL_UPGRADE_MAX.get();

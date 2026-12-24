@@ -22,7 +22,3 @@ Quando la salute è già troppo bassa, non può più salvarti. La penalità **si
 ## Come ottenerla
 
 Aprendo una **Consegna sospetta** (vedi quell'hub per come procurartene una).
-
-## Nota
-
-La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

@@ -1,6 +1,7 @@
 package net.unfamily.iskautils.effect;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -10,6 +11,12 @@ import net.unfamily.iskautils.IskaUtils;
 public final class ModMobEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, IskaUtils.MOD_ID);
+
+    static {
+        MOB_EFFECTS.addAlias(
+                Identifier.fromNamespaceAndPath(IskaUtils.MOD_ID, "well_rested"),
+                Identifier.fromNamespaceAndPath(IskaUtils.MOD_ID, "regal_well_rested"));
+    }
 
     public static final DeferredHolder<MobEffect, MobEffect> CURSE_OF_PAIN =
             MOB_EFFECTS.register("curse_of_pain", CurseOfPainMobEffect::new);
@@ -29,8 +36,8 @@ public final class ModMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> ETHEREAL_SLOW_FALLING =
             MOB_EFFECTS.register("ethereal_slow_falling", EtherealSlowFallingMobEffect::new);
 
-    public static final DeferredHolder<MobEffect, MobEffect> WELL_RESTED =
-            MOB_EFFECTS.register("well_rested", WellRestedMobEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> REGAL_WELL_RESTED =
+            MOB_EFFECTS.register("regal_well_rested", WellRestedMobEffect::new);
 
     private ModMobEffects() {}
 

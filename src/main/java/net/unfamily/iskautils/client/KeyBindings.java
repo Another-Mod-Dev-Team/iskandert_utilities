@@ -249,9 +249,7 @@ public class KeyBindings {
 
             // Key for Burning Brazier auto-placement toggle
             if (BURNING_BRAZIER_TOGGLE_KEY.consumeClick()) {
-                if (!net.unfamily.iskautils.util.CurioEquipUtil.findActiveStack(player, net.unfamily.iskautils.item.ModItems.BURNING_BRAZIER.get()).isEmpty()) {
-                    ModMessages.sendBurningBrazierTogglePacket();
-                }
+                ModMessages.sendBurningBrazierTogglePacket();
             }
 
             // Key for Gauntlet of Climbing toggle

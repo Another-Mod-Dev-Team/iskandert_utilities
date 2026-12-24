@@ -6,7 +6,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.unfamily.iskautils.item.ModItems;
 import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifacts;
 
 import java.lang.reflect.Method;
@@ -148,7 +147,9 @@ public final class CurioEquipUtil {
 
     /**
      * Cursed artifacts counted for {@link net.unfamily.iskautils.events.ArcaneArtifactEffects} (Busted Crown).
-     * Each cursed artifact type counts at most once in Curios; {@link ModItems#CURSED_CANDLE} also counts from inventory or hands.
+     * Each cursed artifact type counts at most once in Curios. Relics tagged in both
+     * {@code #iska_utils:arcane_artifacts} and {@code #iska_utils:arcane/inventory} also count
+     * from the player inventory, hands and offhand.
      */
     public static int countEquippedArcaneArtifacts(Player player) {
         return countEquippedArcaneArtifacts(player, null);
@@ -162,12 +163,28 @@ public final class CurioEquipUtil {
         if (player == null) {
             return 0;
         }
-        int count = ModUtils.isCuriosLoaded()
-                ? countDistinctEquippedCurioItems(player, item -> item != exclude && ArcaneArtifacts.isArcaneArtifact(item))
-                : 0;
-        Item cursedCandle = ModItems.CURSED_CANDLE.get();
-        if (exclude != cursedCandle && !findActiveStack(player, cursedCandle).isEmpty()) {
-            if (!ModUtils.isCuriosLoaded() || !isInCuriosSlots(player, cursedCandle)) {
+        Set<Item> counted = new HashSet<>();
+        if (ModUtils.isCuriosLoaded()) {
+            forEachEquippedCurioStack(player, stack -> {
+                Item item = stack.getItem();
+                if (item != exclude && ArcaneArtifacts.isArcaneArtifact(item)) {
+                    counted.add(item);
+                }
+            });
+        }
+        int count = counted.size();
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Item item = stack.getItem();
+            if (item == exclude || counted.contains(item)) {
+                continue;
+            }
+            if (ArcaneArtifacts.countsFromInventory(stack)) {
+                counted.add(item);
                 count++;
             }
         }
@@ -261,6 +278,67 @@ public final class CurioEquipUtil {
                 for (int i = 0; i < slots; i++) {
                     ItemStack stack = (ItemStack) getStackInSlot.invoke(stacksHandler, i);
                     if (stack != null && !stack.isEmpty() && stack.getItem() == item) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Curios not ready or API mismatch; avoid per-tick logging.
+        }
+        return false;
+    }
+
+    /**
+     * Render visibility check that honors Curios' per-slot render toggle (the eye button) and
+     * cosmetic slot overrides, mirroring how the Curios render layer decides what to render:
+     * the cosmetic slot wins when occupied; otherwise the regular slot renders only when its
+     * render flag is enabled. This is what the Curios inventory eye button controls per slot.
+     */
+    public static boolean isCurioVisibleForRender(Player player, Item item) {
+        if (player == null || item == null || !ModUtils.isCuriosLoaded() || !ensureInventoryApi()) {
+            return false;
+        }
+        try {
+            Object curiosInventoryOpt = getCuriosInventoryMethod.invoke(null, player);
+            if (!(curiosInventoryOpt instanceof Optional<?> opt) || opt.isEmpty()) {
+                return false;
+            }
+            Object curiosInventory = opt.get();
+            Method getCurios = curiosInventory.getClass().getMethod("getCurios");
+            Object curiosMap = getCurios.invoke(curiosInventory);
+            if (!(curiosMap instanceof Map<?, ?> map)) {
+                return false;
+            }
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                Object slotInventory = entry.getValue();
+                Method getStacks = slotInventory.getClass().getMethod("getStacks");
+                Object stacksHandler = getStacks.invoke(slotInventory);
+                Method getSlots = stacksHandler.getClass().getMethod("getSlots");
+                int slots = (Integer) getSlots.invoke(stacksHandler);
+                Method getStackInSlot = stacksHandler.getClass().getMethod("getStackInSlot", int.class);
+                Method getCosmeticStacks = slotInventory.getClass().getMethod("getCosmeticStacks");
+                Object cosmeticStacksHandler = getCosmeticStacks.invoke(slotInventory);
+                Method getCosmeticStackInSlot = cosmeticStacksHandler.getClass().getMethod("getStackInSlot", int.class);
+                Method getRenders = stacksHandler.getClass().getMethod("getRenders");
+                Object renders = getRenders.invoke(stacksHandler);
+                for (int i = 0; i < slots; i++) {
+                    ItemStack stack = (ItemStack) getCosmeticStackInSlot.invoke(cosmeticStacksHandler, i);
+                    if (stack != null && !stack.isEmpty()) {
+                        // Cosmetic override slot: always rendered by Curios.
+                        if (stack.getItem() == item) {
+                            return true;
+                        }
+                        continue;
+                    }
+                    stack = (ItemStack) getStackInSlot.invoke(stacksHandler, i);
+                    if (stack == null || stack.isEmpty() || stack.getItem() != item) {
+                        continue;
+                    }
+                    boolean renderable = true;
+                    if (renders instanceof java.util.List<?> renderStates) {
+                        renderable = renderStates.size() <= i || (Boolean) renderStates.get(i);
+                    }
+                    if (renderable) {
                         return true;
                     }
                 }

@@ -48,7 +48,7 @@ Holiday artifacts (the **Lasting Candy** and the **Christmas Baubles**) are **no
 
 ## Curios
 
-Most artifacts are worn in **Curios** slots. **Arcane Candle** is an exception and works from your hotbar or inventory.
+Most artifacts are worn in **Curios** slots. **Arcane Candle** is a special case: you can wear it in **Curios**, or keep it in your **player inventory**.
 
 **Entropy materials** (tablet, crystals, entropic gear) are listed in the next hub below.
 

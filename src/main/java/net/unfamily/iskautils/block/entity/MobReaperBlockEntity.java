@@ -349,32 +349,27 @@ public class MobReaperBlockEntity extends BlockEntity implements MenuProvider, n
         return Direction.DOWN;
     }
 
+    /**
+     * Contact-only hit area: the single block adjacent to the machine on the given side.
+     * The reaper damages entities only when they are in contact with it.
+     */
     public static AABB calculateContactHitArea(BlockPos pos, Direction direction) {
-        return calculateHitArea(pos, direction, 1);
-    }
-
-    public static AABB calculateHitArea(BlockPos pos, Direction direction, int step) {
-        return new AABB(pos.relative(direction, step));
+        return new AABB(pos.relative(direction));
     }
 
     private static void collectTargets(ServerLevel level, BlockPos pos, BlockState state, MachineTargetType targetType,
                                        MobAgeFilter ageFilter, Set<LivingEntity> targets) {
-        Direction facing = state.getValue(MobReaperBlock.FACING);
         Direction excluded = getExcludedContactDirection(state);
-        int hitDepth = Math.max(1, Config.reaperHitDepth);
 
         for (Direction direction : Direction.values()) {
             if (direction == excluded) {
                 continue;
             }
-            int depth = direction == facing ? hitDepth : 1;
-            for (int step = 1; step <= depth; step++) {
-                AABB hitArea = calculateHitArea(pos, direction, step);
-                for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, hitArea,
-                        e -> e.isAlive() && !e.isSpectator() && e.getBoundingBox().intersects(hitArea)
-                                && shouldTargetEntity(e, targetType, ageFilter))) {
-                    targets.add(entity);
-                }
+            AABB hitArea = calculateContactHitArea(pos, direction);
+            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, hitArea,
+                    e -> e.isAlive() && !e.isSpectator() && e.getBoundingBox().intersects(hitArea)
+                            && shouldTargetEntity(e, targetType, ageFilter))) {
+                targets.add(entity);
             }
         }
     }

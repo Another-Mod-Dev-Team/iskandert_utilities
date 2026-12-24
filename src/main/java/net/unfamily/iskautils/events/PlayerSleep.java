@@ -16,7 +16,7 @@ import net.unfamily.iskalib.stage.StageRegistry;
 
 /**
  * Resets Necrotic Crystal Heart hex and related state when the player wakes up.
- * Also grants the "Well Rested" buff after a completed sleep when the Regal
+ * Also grants the "Regal Well Rested" buff after a completed sleep when the Regal
  * Cushion is equipped in Curios.
  */
 @EventBusSubscriber
@@ -30,7 +30,7 @@ public class PlayerSleep {
 	/**
 	 * When a player wakes up, resets hex / max health if they had necrotic hex,
 	 * and clears a stale necrotic equip stage if hex was already zero.
-	 * Grants "Well Rested" after a real sleep with the Regal Cushion equipped.
+	 * Grants "Regal Well Rested" after a real sleep with the Regal Cushion equipped.
 	 * Note: the time already skipped to day by the time this event fires, so
 	 * isDay() cannot discriminate; wakeImmediately is false only for a completed
 	 * night sleep.
@@ -49,12 +49,12 @@ public class PlayerSleep {
 			StageRegistry.removePlayerStage(player, LivingIncomingDamageEventHandler.NECRO_CRYSTAL_HEART_EQUIP_STAGE, true);
 		}
 
-		// Regal Cushion: grant "Well Rested" after a real sleep.
+		// Regal Cushion: grant "Regal Well Rested" after a real sleep.
 		if (!event.wakeImmediately()
 				&& StageRegistry.playerHasStage(player, ArtifactEquipStages.REGAL_CUSHION)
 				&& ArtifactEffectGate.shouldApply(player)) {
 			player.addEffect(new MobEffectInstance(
-					ModMobEffects.WELL_RESTED,
+					ModMobEffects.REGAL_WELL_RESTED,
 					Config.regalCushionWellRestedTicks,
 					0,
 					false,
