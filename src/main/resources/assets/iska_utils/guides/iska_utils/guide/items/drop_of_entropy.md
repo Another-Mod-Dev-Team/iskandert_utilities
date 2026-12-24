@@ -2,12 +2,12 @@
 navigation:
   title: Drop of Entropy
   icon: iska_utils:drop_of_entropy
-  parent: hubs/entropy_materials.md
-  position: 0
+  parent: hubs/materials.md
+  position: 29
 item_ids:
   - iska_utils:drop_of_entropy
 categories:
-  - Entropy materials
+  - Materials
 ---
 # Drop of Entropy
 
@@ -15,7 +15,7 @@ categories:
 
 ## What it does
 
-A rare **resource** — not worn on the body. Used on the <ItemImage id="iska_utils:ancient_tablet" /> **Ancient Tablet**, in entropic crafts, and elsewhere in this progression chain.
+A **progression resource** — not worn on the body. Used on the <ItemImage id="iska_utils:ancient_tablet" /> **Ancient Tablet**, in entropic crafts, and elsewhere in this progression chain.
 
 ## How to obtain
 
@@ -26,31 +26,7 @@ A rare **resource** — not worn on the body. Used on the <ItemImage id="iska_ut
 **From recycling**
 
 - At a crafting table or <ItemImage id="iska_utils:factory" /> **Factory**: one eligible item → **three** Drops of Entropy.
-- **Unopened** <ItemImage id="iska_utils:suspicious_delivery" /> **Suspicious Delivery**
-- Most **delivery artifacts** you do not need, for example:
-  - <ItemImage id="iska_utils:ancient_tablet" /> Ancient Tablet
-  - <ItemImage id="iska_utils:durable_shears" /> Durable Shears
-  - <ItemImage id="iska_utils:chosen_cheese" /> Chosen Cheese
-  - <ItemImage id="iska_utils:totem_of_pain" /> Totem of Pain
-  - <ItemImage id="iska_utils:necrotic_crystal_heart" /> Necrotic Crystal Heart
-  - <ItemImage id="iska_utils:sharpened_bone" /> Sharpened Bone
-  - <ItemImage id="iska_utils:runic_dice" /> Runic Dice
-  - <ItemImage id="iska_utils:ritual_gauntlet" /> Ritual Gauntlet
-  - <ItemImage id="iska_utils:busted_crown" /> Busted Crown
-  - <ItemImage id="iska_utils:the_deception" /> The Deception
-  - <ItemImage id="iska_utils:ice_diamond" /> Ice Diamond
-  - <ItemImage id="iska_utils:old_brick" /> Old Brick
-  - <ItemImage id="iska_utils:the_roots" /> The Roots
-  - <ItemImage id="iska_utils:mining_equitizer" /> Mining Equitizer
-  - <ItemImage id="iska_utils:cursed_candle" /> Arcane Candle
-  - <ItemImage id="iska_utils:shadows_monocle" /> Shadow's Monocle
-  - <ItemImage id="iska_utils:calling_bell" /> Calling Bell
-  - <ItemImage id="iska_utils:ancient_star" /> Ancient Star
-  - <ItemImage id="iska_utils:regal_cushion" /> Regal Cushion
-  - <ItemImage id="iska_utils:coarsely_forged_ring" /> Coarsely Forged Ring
-  - <ItemImage id="iska_utils:entropic_ring" /> Entropic Ring
-  - <ItemImage id="iska_utils:cursed_key" /> Cursed Key
-  - <ItemImage id="iska_utils:arcane_dictionary" /> Arcane Dictionary
+- Eligible items: an **unopened** [Suspicious Delivery](../hubs/artifacts.md) and most **delivery artifacts** you do not need.
 
 **World and combat loot**
 
@@ -62,9 +38,10 @@ A rare **resource** — not worn on the body. Used on the <ItemImage id="iska_ut
 
 <iska_utils:IfSilverfishLarva>
 
-**Ex Deorum integration** (requires **Ex Deorum** and the <ItemImage id="iska_utils:silverfish_larva" /> **Silverfish Larva** item — see that page):
+**Ex Deorum integration**
 
-- Use a larva on an **Ex Deorum barrel** that holds **witch water** → **1** Drop of Entropy.
+- Requires the <ItemImage id="iska_utils:silverfish_larva" /> [Silverfish Larva](silverfish_larva.md): use one on an **Ex Deorum barrel** that holds **witch water** → **1** Drop of Entropy.
+- The larva is usually present when **Ex Deorum** is loaded; it can also be enabled without Ex Deorum via the common config option `030_force_silverfish_larva`.
 
 </iska_utils:IfSilverfishLarva>
 

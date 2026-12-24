@@ -28,16 +28,13 @@ public class ArcaneArtifactItem extends Item {
 
     /**
      * Whether this item counts as a distinct arcane artifact for Calling Bell, Busted Crown, and arcane traits.
+     * Classification is data-driven: delegates to the {@code #iska_utils:arcane_artifacts} item tag.
      */
     public static boolean isArcaneArtifact(Item item) {
-        return item instanceof ArcaneArtifactItem
-                || item instanceof CursedCandleItem
-                || item instanceof TheDeceptionItem
-                || item instanceof net.unfamily.iskautils.item.custom.NecroticCrystalHeartItem;
+        return ArcaneArtifacts.isArcaneArtifact(item);
     }
 
     public static void appendArcaneArtifactTooltip(List<Component> tooltip, String path) {
-        tooltip.add(Component.translatable("tooltip.iska_utils." + path + ".cursed"));
         switch (path) {
             case "totem_of_pain" -> {
                 String prefix = "tooltip.iska_utils.totem_of_pain.";
@@ -113,6 +110,7 @@ public class ArcaneArtifactItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        // "Arcane Artifact" label is centralized in ArcaneArtifactTooltipHandler (tag + config driven).
         ResourceLocation id = stack.getItem().builtInRegistryHolder().key().location();
         appendArcaneArtifactTooltip(tooltip, id.getPath());
     }

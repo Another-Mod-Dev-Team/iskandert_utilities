@@ -61,3 +61,7 @@ Some traits only appear when certain mods or progression stages are available. T
 
 - An **empty** dictionary (no traits) can stack in a **Deep Drawer** like other traitless single-stack items.
 - Equipping it still counts as an **arcane artifact** for <ItemImage id="iska_utils:busted_crown" /> **Busted Crown**, even when empty.
+
+## Note
+
+Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.

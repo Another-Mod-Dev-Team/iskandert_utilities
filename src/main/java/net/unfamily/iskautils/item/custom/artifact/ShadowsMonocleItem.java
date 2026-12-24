@@ -25,8 +25,8 @@ public class ShadowsMonocleItem extends ArcaneArtifactItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        // No super call: ArcaneArtifactItem would duplicate the "cursed" line and desc lines.
-        tooltip.add(Component.translatable("tooltip.iska_utils.shadows_monocle.cursed"));
+        // No super call: ArcaneArtifactItem would duplicate the desc lines.
+        // "Arcane Artifact" label is centralized in ArcaneArtifactTooltipHandler (tag + config driven).
         ArtifactTooltipUtil.addLoreLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc0");
         ArtifactTooltipUtil.addTechLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc1");
         ArtifactTooltipUtil.addTechLine(tooltip::add, "tooltip.iska_utils.shadows_monocle.desc2",

@@ -1054,6 +1054,11 @@ public class Config
             .comment("If false not desplay where obtain the artifacts or mod dependecy required for obtain it (only for lootable artifacts)")
             .define("900_artifacts_info", true);
 
+    private static final ModConfigSpec.BooleanValue SHOW_ARCANE_ARTIFACT_TOOLTIP = BUILDER
+            .comment("If false, hide the centralized 'Arcane Artifact' tooltip line on tag-classified arcane artifacts.",
+                    "Default: true.")
+            .define("559_show_arcane_artifact_tooltip", true);
+
     // Artifacts configuration (starts at 500)
     private static final ModConfigSpec.IntValue CHOSEN_CHEESE_MAX = BUILDER
             .comment("Maximum cheese level (X in tooltip Y/X). Effective bonus uses min(Y, X) levels.")
@@ -2299,6 +2304,7 @@ public class Config
     public static int temporalOverclockerAccelerationFactor;
     public static int temporalOverclockerLinkRange;
     public static boolean artifactsInfo;
+    public static boolean showArcaneArtifactTooltip;
     public static int scannerMarkerTTL;
     public static java.util.List<String> scannerOreEntries;
     public static java.util.List<String> scannerMobEntries;
@@ -2676,6 +2682,7 @@ public class Config
         timeAltererEnergyBuffer = TIME_ALTERER_ENERGY_BUFFER.get();
         timeAltererEnergyConsume = TIME_ALTERER_ENERGY_CONSUME.get();
         artifactsInfo = ARTIFACTS_INFO.get();
+        showArcaneArtifactTooltip = SHOW_ARCANE_ARTIFACT_TOOLTIP.get();
         scannerMarkerTTL = SCANNER_MARKER_TTL.get();
         scannerOreEntries = new java.util.ArrayList<>(SCANNER_ORE_ENTRIES.get());
         scannerMobEntries = new java.util.ArrayList<>(SCANNER_MOB_ENTRIES.get());

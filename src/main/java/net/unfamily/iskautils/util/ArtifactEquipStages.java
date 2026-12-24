@@ -2,7 +2,7 @@ package net.unfamily.iskautils.util;
 
 import net.minecraft.world.item.Item;
 import net.unfamily.iskautils.item.ModItems;
-import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifactItem;
+import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifacts;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,7 +73,7 @@ public final class ArtifactEquipStages {
     }
 
     public static String stageForArcaneArtifact(Item item) {
-        if (!(item instanceof ArcaneArtifactItem)) {
+        if (!ArcaneArtifacts.isArcaneArtifact(item)) {
             return null;
         }
         return "iska_utils_internal-" + item.builtInRegistryHolder().key().location().getPath() + "_equip";
