@@ -22,3 +22,7 @@ A differenza della maggior parte degli artefatti, puoi usarla da **hotbar o inve
 ## Come ottenerla
 
 Spesso da **Consegna sospetta**.
+
+## Nota
+
+La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

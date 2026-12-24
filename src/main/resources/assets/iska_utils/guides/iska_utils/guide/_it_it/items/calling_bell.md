@@ -20,3 +20,7 @@ Curio **amuleto** arcano. Mentre è equipaggiata, se indossi almeno **tre artefa
 ## Come ottenerla
 
 Spesso dentro i pacchi <ItemImage id="iska_utils:suspicious_delivery" /> **Consegna sospetta**.
+
+## Nota
+
+La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

@@ -9,7 +9,7 @@ categories:
 ---
 # Materiali
 
-Intermedi e materiali lavorati usati in tutto il mod: gelatina, gomma, linfa, intermedi per tinture e i materiali **entropici** (cristallo, catalizzatore instabile, template di forgia, fungo). L'hub **Gomma e lavorazione** sotto raccoglie alberi di gomma, estrazione della linfa e catena di lavorazione.
+Gelatina, gomma, linfa, intermedi per tinture, la **Goccia di entropia** e i materiali **entropici** (cristallo, catalizzatore instabile, template di forgia, fungo). L'hub **Gomma e lavorazione** sotto raccoglie alberi di gomma, estrazione della linfa e catena di lavorazione.
 
 
 <SubPages icons={true} alphabetical={true} />

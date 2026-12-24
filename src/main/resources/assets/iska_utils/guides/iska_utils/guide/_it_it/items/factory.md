@@ -31,7 +31,7 @@ Se inserisci un blocco che useresti nel **Tagliapietre** (pietra in mattoni, sca
 
 ## Lavorazioni solo del mod
 
-Alcune azioni esistono **solo** sulla Fabbrica — ad esempio bacche coloranti in coloranti, o riciclare <ItemImage id="iska_utils:suspicious_delivery" /> **Consegna sospetta** non aperta e artefatti da consegna in <ItemImage id="iska_utils:drop_of_entropy" /> **Goccia di entropia**. Vedi **Goccia di entropia** sotto **Materiali entropici** per l’elenco completo riciclabile.
+Alcune azioni esistono **solo** sulla Fabbrica — ad esempio bacche coloranti in coloranti, o riciclare <ItemImage id="iska_utils:suspicious_delivery" /> **Consegna sospetta** non aperta e artefatti da consegna in <ItemImage id="iska_utils:drop_of_entropy" /> **Goccia di entropia**. Vedi **Goccia di entropia** sotto **Materiali** per i dettagli.
 
 ## Suggerimenti
 

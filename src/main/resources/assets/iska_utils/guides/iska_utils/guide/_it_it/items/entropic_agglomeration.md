@@ -19,7 +19,7 @@ Click destro sul **terreno connesso** per convertire una patch collegata in **En
 
 ## Uso sui creeper
 
-Click destro su un **Creeper** vanilla per convertirlo in un **Entropic Creeper**. Consuma un agglomerato. L’Entropic Creeper lascia **Goccia di entropia** (e polvere da sparo come un creeper normale); vedi **Goccia di entropia** sotto Entropy materials per probabilità cristallo e note sull’esplosione.
+Click destro su un **Creeper** vanilla per convertirlo in un **Entropic Creeper**. Consuma un agglomerato. L’Entropic Creeper lascia **Goccia di entropia** (e polvere da sparo come un creeper normale); vedi la pagina **Goccia di entropia** sotto **Materiali** per probabilità cristallo e note sull’esplosione.
 
 ## Effetto (terreno)
 

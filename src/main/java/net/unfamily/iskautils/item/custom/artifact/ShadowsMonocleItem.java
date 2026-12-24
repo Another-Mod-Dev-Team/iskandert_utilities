@@ -31,8 +31,8 @@ public class ShadowsMonocleItem extends ArcaneArtifactItem {
             TooltipDisplay display,
             Consumer<Component> tooltip,
             TooltipFlag flag) {
-        // No super call: ArcaneArtifactItem would duplicate the "cursed" line and desc lines.
-        tooltip.accept(Component.translatable("tooltip.iska_utils.shadows_monocle.cursed"));
+        // No super call: ArcaneArtifactItem would duplicate the desc lines.
+        // "Arcane Artifact" label is centralized in ArcaneArtifactTooltipHandler (tag + config driven).
         ArtifactTooltipUtil.addLoreLine(tooltip, "tooltip.iska_utils.shadows_monocle.desc0");
         ArtifactTooltipUtil.addTechLine(tooltip, "tooltip.iska_utils.shadows_monocle.desc1");
         ArtifactTooltipUtil.addTechLine(

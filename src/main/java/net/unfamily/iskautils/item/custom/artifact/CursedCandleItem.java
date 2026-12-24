@@ -39,7 +39,7 @@ public class CursedCandleItem extends BurningBrazierItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.iska_utils." + TOOLTIP_PATH + ".cursed"));
+        // "Arcane Artifact" label is centralized in ArcaneArtifactTooltipHandler (tag + config driven).
         appendFlameTooltip(tooltip);
     }
 }

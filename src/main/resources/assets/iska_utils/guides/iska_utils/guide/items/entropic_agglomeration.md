@@ -19,7 +19,7 @@ Right-click **connected ground** to convert a linked patch into **Entropic Soil*
 
 ## Use on creepers
 
-Right-click a vanilla **Creeper** to convert it into an **Entropic Creeper**. Consumes one agglomeration. The Entropic Creeper drops **Drop of Entropy** (and gunpowder like a normal creeper); see **Drop of Entropy** under Entropy materials for crystal chance and explosion notes.
+Right-click a vanilla **Creeper** to convert it into an **Entropic Creeper**. Consumes one agglomeration. The Entropic Creeper drops **Drop of Entropy** (and gunpowder like a normal creeper); see the **Drop of Entropy** page under **Materials** for crystal chance and explosion notes.
 
 ## Effect (soil)
 

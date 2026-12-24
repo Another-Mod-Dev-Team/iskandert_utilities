@@ -22,7 +22,7 @@ public class MiniatureTentItem extends ArcaneArtifactItem {
             TooltipDisplay display,
             Consumer<Component> tooltip,
             TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.iska_utils.miniature_tent.cursed"));
+        // "Arcane Artifact" label is centralized in ArcaneArtifactTooltipHandler (tag + config driven).
         ArtifactTooltipUtil.addLoreLine(tooltip, "tooltip.iska_utils.miniature_tent.desc0");
         ArtifactTooltipUtil.addTechLine(tooltip, "tooltip.iska_utils.miniature_tent.desc1");
         ArtifactTooltipUtil.addTechLine(

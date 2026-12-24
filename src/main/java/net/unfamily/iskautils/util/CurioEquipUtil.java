@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import net.unfamily.iskautils.item.ModItems;
-import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifactItem;
+import net.unfamily.iskautils.item.custom.artifact.ArcaneArtifacts;
 
 import java.lang.reflect.Method;
 import java.util.HashSet;
@@ -163,7 +163,7 @@ public final class CurioEquipUtil {
             return 0;
         }
         int count = ModUtils.isCuriosLoaded()
-                ? countDistinctEquippedCurioItems(player, item -> item != exclude && ArcaneArtifactItem.isArcaneArtifact(item))
+                ? countDistinctEquippedCurioItems(player, item -> item != exclude && ArcaneArtifacts.isArcaneArtifact(item))
                 : 0;
         Item cursedCandle = ModItems.CURSED_CANDLE.get();
         if (exclude != cursedCandle && !findActiveStack(player, cursedCandle).isEmpty()) {

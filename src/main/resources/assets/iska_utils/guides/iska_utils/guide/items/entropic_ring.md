@@ -20,3 +20,7 @@ An **arcane ring** for the Curios **ring** slot. While you have **less HP than y
 ## How to obtain
 
 Smith a **Coarsely Forged Ring** at a **Smithing Table** (Entropic template + Entropy Crystal). The rough ring itself comes from **Suspicious Delivery**.
+
+## Note
+
+Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.

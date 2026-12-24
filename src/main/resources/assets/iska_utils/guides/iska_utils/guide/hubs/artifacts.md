@@ -28,15 +28,12 @@ Artifacts such as <ItemImage id="iska_utils:mining_equitizer" /> **Mining Equiti
 
 ## Luck and Bad Luck
 
-Each possible reward carries a hidden **quality**: the better the reward, the higher its quality. Simple resources and trinkets sit low, genuinely powerful artifacts sit much higher. The vanilla **Luck** effect nudges outcomes toward the highest-quality rewards, while **Bad Luck** drags them toward the worst ones — the stronger (or longer-lasting) the effect, the stronger the nudge. Even at the extremes you always receive one of the actual rewards: with very high **Luck** you land among the best outcomes available, and with very high **Bad Luck** among the worst (for example the fake bomb and its clock).
+Each possible reward carries a hidden **quality**: the better the reward, the higher its quality. Simple resources and trinkets sit low, genuinely powerful artifacts sit much higher. The vanilla **Luck** effect nudges outcomes toward the highest-quality rewards, while **Bad Luck** drags them toward the worst ones — the stronger (or longer-lasting) the effect, the stronger the nudge. Even at the extremes you always receive one of the actual rewards: with very high **Luck** you land among the best outcomes available, and with very high **Bad Luck** among the worst ones.
 
 ## Possible rewards (examples)
 
-- <ItemImage id="iska_utils:drop_of_entropy" /> **Drop of Entropy**
-- delivery artifacts — pages below (including <ItemImage id="iska_utils:arcane_dictionary" /> **Arcane Dictionary**)
-- <ItemImage id="iska_utils:durable_shears" /> **Durable Shears**
-- Another **Suspicious Delivery**
-- Joke outcomes (for example a **clock** after a fake bomb scare) — usually **not** recyclable
+- <ItemImage id="iska_utils:drop_of_entropy" /> **Drop of Entropy** — [page](../items/drop_of_entropy.md) under **Materials**
+- delivery artifacts — pages below (including <ItemImage id="iska_utils:arcane_dictionary" /> **Arcane Dictionary** and <ItemImage id="iska_utils:durable_shears" /> [Durable Shears](../items/durable_shears.md))
 
 ## Recycling
 
@@ -45,7 +42,7 @@ You do not have to open every **Suspicious Delivery**.
 - **Unopened** **Suspicious Delivery** and most **delivery artifacts** → **three** <ItemImage id="iska_utils:drop_of_entropy" /> **Drops of Entropy** each (crafting table or **Factory**).
 - **Drop of Entropy** cannot be recycled into more drops.
 
-Recyclable delivery items include **Suspicious Delivery** itself, <ItemImage id="iska_utils:ancient_tablet" /> **Ancient Tablet**, <ItemImage id="iska_utils:durable_shears" /> **Durable Shears**, <ItemImage id="iska_utils:arcane_dictionary" /> **Arcane Dictionary**, <ItemImage id="iska_utils:miniature_tent" /> **Miniature Tent**, <ItemImage id="iska_utils:shadows_monocle" /> **Shadow's Monocle**, and the artifacts listed below (Cheese, Totem, Heart, Bone, Gauntlet, Crown, Deception, Ice Diamond, Old Brick, Roots, Equitizer, Candle). Details on the **Drop of Entropy** page under **Entropy materials**.
+Recyclable delivery items include **Suspicious Delivery** itself, <ItemImage id="iska_utils:ancient_tablet" /> **Ancient Tablet**, <ItemImage id="iska_utils:durable_shears" /> **Durable Shears**, <ItemImage id="iska_utils:arcane_dictionary" /> **Arcane Dictionary**, <ItemImage id="iska_utils:miniature_tent" /> **Miniature Tent**, <ItemImage id="iska_utils:shadows_monocle" /> **Shadow's Monocle**, and the artifacts listed below (Cheese, Totem, Heart, Bone, Gauntlet, Crown, Deception, Ice Diamond, Old Brick, Roots, Equitizer, Candle). Details on the **Drop of Entropy** page under **Materials**.
 
 Holiday artifacts (the **Lasting Candy** and the **Christmas Baubles**) are **not** recyclable.
 

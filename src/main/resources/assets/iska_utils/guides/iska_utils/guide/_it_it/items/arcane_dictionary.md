@@ -61,3 +61,7 @@ Alcuni tratti compaiono solo quando certe mod o fasi di progressione sono dispon
 
 - Un dizionario **vuoto** (senza tratti) può impilarsi in un **Deep Drawer** come altri oggetti a stack singolo senza tratti.
 - Equipaggiarlo conta comunque come **artefatto arcano** per <ItemImage id="iska_utils:busted_crown" /> **Corona rotta**, anche se è vuoto.
+
+## Nota
+
+La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

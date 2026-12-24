@@ -13,7 +13,7 @@ categories:
 
 # Silverfish Larva
 
-Requires the **Ex Deorum** integration path for this item.
+This item is **usually present when the Ex Deorum mod is loaded**. Without Ex Deorum it can be enabled manually via the common config option `030_force_silverfish_larva` (takes effect on the next game launch).
 
 </iska_utils:UnlessSilverfishLarva>
 
@@ -22,6 +22,8 @@ Requires the **Ex Deorum** integration path for this item.
 # Silverfish Larva
 
 <ItemImage id="iska_utils:silverfish_larva" />
+
+The larva is **usually present when the Ex Deorum mod is loaded**; it can also be enabled without Ex Deorum via the common config option `030_force_silverfish_larva` (takes effect on the next game launch).
 
 ## Uses
 
