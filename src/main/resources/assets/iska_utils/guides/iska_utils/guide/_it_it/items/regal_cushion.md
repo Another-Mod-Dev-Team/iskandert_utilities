@@ -18,7 +18,7 @@ categories:
 Un accessorio Curios che ridefinisce il modo in cui **dormi**:
 
 - **Sonno veloce**: prendersi sonno è **molto più rapido** dell'attesa vanilla.
-- **Ben Riposato Regale**: dopo un **sonno completo** (non una sveglia immediata) ricevi il buff **Ben Riposato Regale** per una **durata prolungata**. Mentre è attivo **rigenera lentamente la salute** — leggermente più debole dell'effetto Rigenerazione vanilla.
+- **Ben Riposato Regale**: dopo un **sonno completo** ricevi il buff **Ben Riposato Regale** per una **durata prolungata**. Mentre è attivo **rigenera lentamente la salute** — leggermente più debole dell'effetto Rigenerazione vanilla.
 - Come tutti gli accessori Curios, funziona solo mentre è **equipaggiato nel suo slot Curios** — tenuto in mano o lasciato nell'inventario non ha alcun effetto.
 
 Il cuscino **non annulla più i danni**: quella protezione è passata al **Monocolo dell'Ombra** <ItemImage id="iska_utils:shadows_monocle" /> con nuove regole (solo danni letali).
