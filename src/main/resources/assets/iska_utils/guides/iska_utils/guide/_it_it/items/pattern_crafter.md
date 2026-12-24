@@ -90,7 +90,7 @@ Lo storage output ha **5 pagine** da 9 slot. I tasti **− / +** sopra il naviga
 - Risultati craft, resti e inserimenti da hopper entrano solo nelle pagine **attive** (prime `activeOutputPages × 9` slot).
 - Quando tutte le pagine attive sono piene, il craft si ferma (e prova il pattern successivo, come da norma).
 - **L'estrazione resta sempre libera da ogni pagina** — tubi e giocatori possono comunque prendere gli oggetti presenti nelle pagine inattive, così nulla resta intrappolato.
-- La GUI resta sfogliabile su tutte le 5 pagine; gli slot delle pagine inattive sono renderizzati **attenuati**.
+- La GUI naviga solo le pagine **attive** (il navigatore mostra `pagina corrente / attive`). Premere **− / +** (o Shift+click) ti riporta alla **prima** pagina.
 
 ## Ingredienti non usati (resti)
 

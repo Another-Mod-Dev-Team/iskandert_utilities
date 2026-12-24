@@ -9,7 +9,7 @@ import net.unfamily.iskautils.Config;
 import net.unfamily.iskautils.effect.ModMobEffects;
 
 /**
- * Well Rested effect (Regal Cushion sleep perk).
+ * Regal Well Rested effect (Regal Cushion sleep perk).
  * Marker-effect pattern: while the effect is active, regenerates 1 HP every 100 ticks
  * (slightly weaker than vanilla Regeneration = 1 HP every 80 ticks) as long as the
  * player is not at full health.
@@ -27,9 +27,9 @@ public final class WellRestedEffects {
         if (event.getEntity() instanceof ServerPlayer player
                 && !player.level().isClientSide()
                 && player.isAlive()
-                && player.hasEffect(ModMobEffects.WELL_RESTED)) {
+                && player.hasEffect(ModMobEffects.REGAL_WELL_RESTED)) {
             // Use the effect duration remainder to schedule heals every REGEN_INTERVAL_TICKS
-            MobEffectInstance effect = player.getEffect(ModMobEffects.WELL_RESTED);
+            MobEffectInstance effect = player.getEffect(ModMobEffects.REGAL_WELL_RESTED);
             if (effect != null && effect.getDuration() > 0
                     && effect.getDuration() % REGEN_INTERVAL_TICKS == 0
                     && player.getHealth() < player.getMaxHealth()) {

@@ -90,7 +90,7 @@ The output storage has **5 pages** of 9 slots. The **− / +** buttons above the
 - Craft results, remainders and hopper insertions only enter the **active** pages (first `activeOutputPages × 9` slots).
 - When all active pages are full, crafting stops (and tries the next pattern, as usual).
 - **Extraction is always allowed from every page** — tubes and players can still pull items stored on inactive pages, so nothing gets trapped.
-- The GUI stays browsable across all 5 pages; slots on inactive pages are rendered **dimmed**.
+- The GUI navigates only the **active** pages (the navigator shows `current / active`). Pressing **− / +** (or Shift+click) returns you to the **first** page.
 
 ## Unused ingredients (remainders)
 

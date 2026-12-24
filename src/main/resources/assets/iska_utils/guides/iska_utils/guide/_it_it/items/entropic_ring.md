@@ -20,7 +20,3 @@ Un **anello arcano** per lo slot **anello** di Curios. Mentre hai **meno HP del 
 ## Come ottenerlo
 
 Forgia un **Anello grezzo forgiato** al **tavolo da forgiatura** (template entropico + Cristallo di entropia). L’anello grezzo arriva dalla **Consegna sospetta**.
-
-## Nota
-
-La classificazione degli artefatti è **data-driven**: l’appartenenza all’insieme degli artefatti arcani deriva dal tag item `#iska_utils:arcane_artifacts` (i membri di default sono inclusi nella mod). I packmaker possono estendere o sovrascrivere il tag con un datapack.

@@ -15,12 +15,8 @@ categories:
 
 ## What it does
 
-**Arcane artifact.** No matter who it belonged to, it is made of plastic. Worn in **Curios**, it grants **extra maximum health** for each other **arcane artifact** you wear. The **Arcane Candle** counts even if you only carry it in your **inventory or hotbar** (not only in Curios).
+**Arcane artifact.** No matter who it belonged to, it is made of plastic. Worn in **Curios**, it grants **extra maximum health** for each other **arcane artifact** you wear. The **Arcane Candle** counts even if you only keep it in your **player inventory**.
 
 ## How to obtain
 
 Often from **Suspicious Delivery**.
-
-## Note
-
-Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.

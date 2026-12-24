@@ -82,7 +82,7 @@ public final class ShadowsMonocleRenderer
         if (!ModUtils.isCuriosLoaded()) {
             return;
         }
-        boolean worn = net.unfamily.iskautils.util.CurioEquipUtil.isEquippedInAnyCuriosSlot(
+        boolean worn = net.unfamily.iskautils.util.CurioEquipUtil.isCurioVisibleForRender(
                 player, ModItems.SHADOWS_MONOCLE.get());
         if (!worn) {
             return;

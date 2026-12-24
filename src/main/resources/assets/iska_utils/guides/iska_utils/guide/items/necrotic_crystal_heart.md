@@ -22,7 +22,3 @@ When your health is already too low, it can no longer save you. The penalty **re
 ## How to obtain
 
 From opening **Suspicious Delivery** (see that hub for how to obtain one).
-
-## Note
-
-Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.

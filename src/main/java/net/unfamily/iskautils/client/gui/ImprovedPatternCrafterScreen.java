@@ -655,17 +655,23 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         // plus -> maximum pages.
         int pagesY = ImprovedPatternCrafterMenu.OUTPUT_ACTIVE_Y;
         outputPagesMinusButton = Button.builder(Component.literal("−"),
-                        btn -> setActiveOutputPages(Screen.hasShiftDown()
-                                ? 1
-                                : menu.getSyncedActiveOutputPages() - 1))
+                        btn -> {
+                            if (menu.getSyncedActiveOutputPages() <= 1) return;
+                            setActiveOutputPages(Screen.hasShiftDown()
+                                    ? 1
+                                    : menu.getSyncedActiveOutputPages() - 1);
+                        })
                 .bounds(this.leftPos + OUTPUT_SIDE_BTN_X, this.topPos + pagesY, 12,
                         ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
                 .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.minus.tooltip")))
                 .build();
         outputPagesPlusButton = Button.builder(Component.literal("+"),
-                        btn -> setActiveOutputPages(Screen.hasShiftDown()
-                                ? getMaxActiveOutputPages()
-                                : menu.getSyncedActiveOutputPages() + 1))
+                        btn -> {
+                            if (menu.getSyncedActiveOutputPages() >= getMaxActiveOutputPages()) return;
+                            setActiveOutputPages(Screen.hasShiftDown()
+                                    ? getMaxActiveOutputPages()
+                                    : menu.getSyncedActiveOutputPages() + 1);
+                        })
                 .bounds(this.leftPos + OUTPUT_SIDE_BTN_X + OUTPUT_SIDE_BTN_W - 12, this.topPos + pagesY, 12,
                         ImprovedPatternCrafterMenu.OUTPUT_CTRL_H)
                 .tooltip(Tooltip.create(Component.translatable("gui.iska_utils.output_pages.plus.tooltip")))
@@ -1026,7 +1032,7 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
 
     private void setOutputPage(int page) {
         if (menu.getBlockEntity() == null) return;
-        int max = Math.max(0, (menu.getOutputSlotCount() - 1) / 9);
+        int max = Math.max(0, menu.getSyncedActiveOutputPages() - 1);
         int next = Math.max(0, Math.min(max, page));
         if (next == currentOutputPage) return;
         currentOutputPage = next;
@@ -1038,9 +1044,11 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
     /** Sends the new active output pages count to the server (server clamps 1..5). */
     private void setActiveOutputPages(int pages) {
         if (menu.getBlockEntity() == null) return;
-        int max = Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
+        int max = getMaxActiveOutputPages();
         int next = Math.max(1, Math.min(max, pages));
         if (next == menu.getSyncedActiveOutputPages()) return;
+        currentOutputPage = 0;
+        menu.setOutputViewOffset(0);
         PacketDistributor.sendToServer(new OutputPagesSetC2SPacket(menu.getBlockEntity().getBlockPos(), next));
         playButtonSound();
     }
@@ -1206,10 +1214,20 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
                 nextFilterPageButton.active = pagesActive && currentFilterPage < pageCount - 1;
             }
         }
-        currentOutputPage = Math.max(0, Math.min((menu.getOutputSlotCount() - 1) / 9, menu.getSyncedOutputPage()));
+        int maxNavPage = Math.max(0, menu.getSyncedActiveOutputPages() - 1);
+        currentOutputPage = Math.max(0, Math.min(maxNavPage, menu.getSyncedOutputPage()));
         menu.setOutputViewOffset(currentOutputPage * 9);
         prevOutputPageButton.active = currentOutputPage > 0;
-        nextOutputPageButton.active = currentOutputPage < (menu.getOutputSlotCount() - 1) / 9;
+        nextOutputPageButton.active = currentOutputPage < maxNavPage;
+        if (outputPagesMinusButton != null) {
+            outputPagesMinusButton.visible = subView == SubView.MAIN;
+            outputPagesMinusButton.active = subView == SubView.MAIN && menu.getSyncedActiveOutputPages() > 1;
+        }
+        if (outputPagesPlusButton != null) {
+            outputPagesPlusButton.visible = subView == SubView.MAIN;
+            outputPagesPlusButton.active = subView == SubView.MAIN
+                    && menu.getSyncedActiveOutputPages() < getMaxActiveOutputPages();
+        }
         for (int i = 0; i < variableButtons.length; i++) {
             int slotIndex = paginated ? currentFilterPage * 18 + i : i;
             boolean showMain = subView == SubView.MAIN;
@@ -1933,8 +1951,9 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
             guiGraphics.drawString(this.font, patternTitle, px, py, 4210752, false);
         }
 
-        int maxPages = Math.max(1, (menu.getOutputSlotCount() + 8) / 9);
-        String outputPage = (currentOutputPage + 1) + "/" + maxPages;
+        int maxPages = getMaxActiveOutputPages();
+        int navPages = Math.max(1, menu.getSyncedActiveOutputPages());
+        String outputPage = (currentOutputPage + 1) + "/" + navPages;
         int outputPageY = ImprovedPatternCrafterMenu.OUTPUT_PAGE_Y + 3;
         int outputPageX = OUTPUT_SIDE_BTN_X + (OUTPUT_SIDE_BTN_W - this.font.width(outputPage)) / 2;
         guiGraphics.drawString(this.font, outputPage, outputPageX, outputPageY, 4210752, false);
@@ -2130,7 +2149,7 @@ public class ImprovedPatternCrafterScreen extends AbstractContainerScreen<Improv
         if (nextOutputPageButton != null) {
             nextOutputPageButton.visible = showMainSide;
             nextOutputPageButton.active = showMainSide
-                    && currentOutputPage < (menu.getOutputSlotCount() - 1) / 9;
+                    && currentOutputPage < Math.max(0, menu.getSyncedActiveOutputPages() - 1);
         }
         if (outputPagesMinusButton != null) {
             outputPagesMinusButton.visible = showMainSide;

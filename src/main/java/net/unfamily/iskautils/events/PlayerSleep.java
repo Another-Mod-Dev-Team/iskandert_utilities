@@ -36,7 +36,7 @@ public class PlayerSleep {
 	/**
 	 * Handles player waking up event
 	 * When a player wakes up, resets their health and Necrotic Crystal Heart counter.
-	 * Also grants the "Well Rested" buff after a completed sleep when the Regal
+	 * Also grants the "Regal Well Rested" buff after a completed sleep when the Regal
 	 * Cushion is equipped in Curios.
 	 */
 	@SubscribeEvent
@@ -63,14 +63,14 @@ public class PlayerSleep {
 
 				StageRegistry.removePlayerStage(player, "iska_utils_internal-necrotic_crystal_heart", true);
 
-				// Regal Cushion: grant "Well Rested" after a real sleep. Note: the time
+				// Regal Cushion: grant "Regal Well Rested" after a real sleep. Note: the time
 				// already skipped to day by the time this event fires, so isDay() cannot
 				// discriminate; wakeImmediately is false only for a completed night sleep.
 				if (!event.wakeImmediately()
 						&& StageRegistry.playerHasStage(player, ArtifactEquipStages.REGAL_CUSHION)
 						&& ArtifactEffectGate.shouldApply(player)) {
 					player.addEffect(new MobEffectInstance(
-							ModMobEffects.WELL_RESTED,
+							ModMobEffects.REGAL_WELL_RESTED,
 							Config.regalCushionWellRestedTicks,
 							0,
 							false,

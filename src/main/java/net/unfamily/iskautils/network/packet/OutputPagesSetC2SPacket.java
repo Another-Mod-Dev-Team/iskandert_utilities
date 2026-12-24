@@ -30,6 +30,7 @@ public record OutputPagesSetC2SPacket(BlockPos pos, int pages) implements Custom
                     && menu.getBlockEntity() != null
                     && menu.getBlockEntity().getBlockPos().equals(packet.pos())) {
                 menu.getBlockEntity().setActiveOutputPages(packet.pages());
+                menu.setOutputViewOffset(0);
                 menu.broadcastFullState();
             }
         });

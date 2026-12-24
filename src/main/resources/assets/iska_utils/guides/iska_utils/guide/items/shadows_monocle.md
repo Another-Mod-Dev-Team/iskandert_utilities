@@ -29,7 +29,3 @@ After a save the monocle needs a **grace window** of consecutive **time without 
 
 - Sometimes found inside <ItemImage id="iska_utils:suspicious_delivery" /> **Suspicious Delivery** parcels.
 - Can be recycled into **three** <ItemImage id="iska_utils:drop_of_entropy" /> **Drops of Entropy** at a crafting table or **Factory**, like other delivery artifacts.
-
-## Note
-
-Artifact classification is **data-driven**: membership of the arcane artifact set comes from the item tag `#iska_utils:arcane_artifacts` (default members ship with the mod). Packmakers can extend or override the tag with a datapack.
