@@ -194,8 +194,15 @@ dependencies {
         localRuntime files(anotherDynamicsJar)
     }
 
-    // Iskandert Library 1.21.1 — prefer sibling build, then libs/, else CurseForge
-    def iskaLibLocalJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.14.0.1.0.jar')
+    // Iskandert Library 1.21.1 — prefer sibling build, then libs/, else CurseForge.
+    // 1.16.0.0.0+ owns the MessageSpec standard (iska_utils delegates to it).
+    def iskaLibLocalJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.16.0.0.0.jar')
+    if (!iskaLibLocalJar.exists()) {
+        iskaLibLocalJar = file('libs/iska_lib-1.16.0.0.0.jar')
+    }
+    if (!iskaLibLocalJar.exists()) {
+        iskaLibLocalJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.14.0.1.0.jar')
+    }
     if (!iskaLibLocalJar.exists()) {
         iskaLibLocalJar = file('libs/iska_lib-1.14.0.1.0.jar')
     }
