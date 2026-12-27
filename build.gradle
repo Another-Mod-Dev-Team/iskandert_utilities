@@ -225,8 +225,15 @@ dependencies {
     // Another Dynamics is 1.21.1-only; optional Settings Copier integration uses reflection at runtime.
     // Do not add the 1.21.1 jar to localRuntime on 26.x (version mismatch crashes FML).
 
-    // Iskandert Library 26.x — local JAR when present, else CurseForge
-    def iskaLibLocalJar = file('../Iskandert-Library/build/libs/iska_lib-1.14.0.1.0.jar')
+    // Iskandert Library 26.x — local JAR when present, else CurseForge.
+    // 1.16.0.0.0+ owns the MessageSpec standard (iska_utils delegates to it).
+    def iskaLibLocalJar = file('../Iskandert-Library/build/libs/iska_lib-1.16.0.0.0.jar')
+    if (!iskaLibLocalJar.exists()) {
+        iskaLibLocalJar = file('libs/iska_lib-1.16.0.0.0.jar')
+    }
+    if (!iskaLibLocalJar.exists()) {
+        iskaLibLocalJar = file('../Iskandert-Library/build/libs/iska_lib-1.14.0.1.0.jar')
+    }
     if (!iskaLibLocalJar.exists()) {
         iskaLibLocalJar = file('libs/iska_lib-1.14.0.1.0.jar')
     }

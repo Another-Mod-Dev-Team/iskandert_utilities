@@ -2,19 +2,20 @@ package net.unfamily.iskautils.obtaining;
 
 import com.google.gson.JsonObject;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.selector.EntitySelector;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-import java.util.List;
-
 /**
- * Data-driven localized message: chat/actionbar/title.
+ * Thin delegating record over the Library message standard
+ * ({@code net.unfamily.iskalib.text.MessageSpec}, iska_lib {@code 1.16.0.0.0+}).
+ *
+ * <p>The JSON schema is owned by iska_lib from now on and is byte-identical here:
+ * defaults {@code target=@a}, {@code in=chat}, {@code color=#FFFFFF}; invalid hex
+ * &rarr; white + warn; unknown channel &rarr; chat + warn. Existing datapacks load unchanged.
+ *
+ * <p>Behavior change since Library {@code 1.16.0.0.0}: the {@code title} channel now
+ * sends real title packets (previously fell back to chat). Public API
+ * ({@code fromJson} / {@code send} / record accessors) is unchanged so callers compile as before.
  */
 public record MessageSpec(
         String target,
@@ -30,71 +31,57 @@ public record MessageSpec(
     }
 
     public static MessageSpec fromJson(JsonObject obj, Logger logger, String contextId) {
-        String target = obj.has("target") ? obj.get("target").getAsString() : "@a";
-        double distance = obj.has("distance") ? obj.get("distance").getAsDouble() : 0.0;
-        String in = obj.has("in") ? obj.get("in").getAsString() : "chat";
-        Channel channel = switch (in.toLowerCase()) {
-            case "action_bar", "actionbar" -> Channel.ACTION_BAR;
-            case "title" -> Channel.TITLE;
-            default -> Channel.CHAT;
-        };
-        String color = obj.has("color") ? obj.get("color").getAsString() : "#FFFFFF";
-        int rgb = parseRgb(color, logger, contextId);
-        String text = obj.has("text") ? obj.get("text").getAsString() : "";
-        return new MessageSpec(target, Math.max(0.0, distance), rgb, channel, text);
-    }
-
-    private static int parseRgb(String hex, Logger logger, String contextId) {
-        String s = hex == null ? "" : hex.trim();
-        if (s.startsWith("#")) s = s.substring(1);
-        if (s.length() != 6) {
-            logger.warn("Invalid color '{}' in {}, defaulting to white", hex, contextId);
-            return 0xFFFFFF;
-        }
-        try {
-            return Integer.parseInt(s, 16) & 0xFFFFFF;
-        } catch (Exception e) {
-            logger.warn("Invalid color '{}' in {}, defaulting to white", hex, contextId);
-            return 0xFFFFFF;
-        }
+        return fromLibrary(net.unfamily.iskalib.text.MessageSpec.fromJson(obj, logger, contextId));
     }
 
     public void send(CommandSourceStack source, Vec3 origin, Logger logger, String contextId) {
-        if (translationKey == null || translationKey.isBlank()) {
-            logger.warn("MessageSpec has empty text key in {}", contextId);
-            return;
-        }
-        MutableComponent msg = Component.translatable(translationKey);
-        msg.setStyle(Style.EMPTY.withColor(rgb).withItalic(false));
-
-        List<ServerPlayer> players = resolveTargets(source, origin, logger, contextId);
-        if (players.isEmpty()) {
-            return;
-        }
-        for (ServerPlayer p : players) {
-            switch (channel) {
-                case ACTION_BAR -> p.sendSystemMessage(msg, true);
-                case TITLE -> p.sendSystemMessage(msg, false);
-                case CHAT -> p.sendSystemMessage(msg, false);
-            }
-        }
+        toLibrary().send(source, origin, logger, contextId);
     }
 
-    private List<ServerPlayer> resolveTargets(CommandSourceStack source, Vec3 origin, Logger logger, String contextId) {
-        try {
-            EntitySelector selector = EntityArgument.players().parse(new com.mojang.brigadier.StringReader(target));
-            List<ServerPlayer> players = selector.findPlayers(source);
-            if (distance <= 0.0) {
-                return players;
-            }
-            double maxSq = distance * distance;
-            return players.stream()
-                    .filter(p -> p.position().distanceToSqr(origin) <= maxSq)
-                    .toList();
-        } catch (Exception e) {
-            logger.error("Failed resolving target '{}' in {}: {}", target, contextId, e.getMessage());
-            return List.of();
+    /** Converts to the Library-owned spec used for all delivery. */
+    public net.unfamily.iskalib.text.MessageSpec toLibrary() {
+        return new net.unfamily.iskalib.text.MessageSpec(
+                target,
+                distance,
+                rgb,
+                true,
+                toLibraryChannel(channel),
+                translationKey,
+                net.unfamily.iskalib.text.MessageSpec.TextMode.TRANSLATABLE_KEY,
+                null);
+    }
+
+    static MessageSpec fromLibrary(net.unfamily.iskalib.text.MessageSpec lib) {
+        if (lib == null) {
+            return null;
         }
+        return new MessageSpec(
+                lib.target(),
+                lib.distance(),
+                lib.rgb(),
+                fromLibraryChannel(lib.channel()),
+                lib.text());
+    }
+
+    private static net.unfamily.iskalib.text.MessageSpec.Channel toLibraryChannel(Channel channel) {
+        if (channel == null) {
+            return net.unfamily.iskalib.text.MessageSpec.Channel.CHAT;
+        }
+        return switch (channel) {
+            case ACTION_BAR -> net.unfamily.iskalib.text.MessageSpec.Channel.ACTION_BAR;
+            case TITLE -> net.unfamily.iskalib.text.MessageSpec.Channel.TITLE;
+            default -> net.unfamily.iskalib.text.MessageSpec.Channel.CHAT;
+        };
+    }
+
+    private static Channel fromLibraryChannel(net.unfamily.iskalib.text.MessageSpec.Channel channel) {
+        if (channel == null) {
+            return Channel.CHAT;
+        }
+        return switch (channel) {
+            case ACTION_BAR -> Channel.ACTION_BAR;
+            case TITLE -> Channel.TITLE;
+            default -> Channel.CHAT;
+        };
     }
 }
-
