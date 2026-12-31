@@ -94,6 +94,7 @@ public class IskaUtils {
 
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::onClientSetup);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerMenuScreens);
+            modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerPictureInPictureRenderers);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerEntityRenderers);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerParticleProviders);
             modEventBus.addListener(net.unfamily.iskautils.client.IskaUtilsClientModEvents::registerModelLoaders);

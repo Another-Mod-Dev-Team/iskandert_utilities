@@ -5,23 +5,17 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.model.data.ModelData;
 import net.unfamily.iskautils.events.SetWrenchDirectionBlock.RotationMode;
 import net.unfamily.iskautils.network.packet.SwissWrenchApplyModeC2SPacket;
 import net.unfamily.iskautils.network.packet.SwissWrenchRadialSubmitC2SPacket;
 import net.unfamily.iskautils.util.SwissWrenchRotationProperties;
 import net.unfamily.iskautils.util.SwissWrenchRotationProperties.RotationStep;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -41,9 +35,6 @@ public class SwissWrenchRadialScreen extends Screen {
      * Entity GUI path: player yaw only (+yaw mirrored). Do not use the +180 PoseStack offset from 1.21.1.
      */
     private static final float PREVIEW_YAW_OFFSET = 0.0f;
-    /** Packed block+sky light max (legacy LightTexture.FULL_BRIGHT). */
-    private static final int FULL_BRIGHT = 0xF000F0;
-
     private static final int PAD_BTN = 24;
     private static final int DONE_BTN_W = 36;
     private static final int PAD_GAP = 6;
@@ -267,7 +258,7 @@ public class SwissWrenchRadialScreen extends Screen {
                 int color = hot ? 0xAA55AAFF : 0x88222222;
                 graphics.fill(ix - SECTOR_HALF, iy - SECTOR_HALF, ix + SECTOR_HALF, iy + SECTOR_HALF, color);
 
-                renderBlockStatePreview(graphics, valueStates.get(i), ix, iy);
+                renderBlockStatePreview(graphics, valueStates.get(i), ix, iy, partialTick);
 
                 Component label = SwissWrenchRotationProperties.sectorLabel(property, valueStates.get(i), pendingState);
                 graphics.centeredText(this.font, label, ix, iy + SECTOR_HALF + 2, hot ? 0xFFFFFFFF : 0xFFCCCCCC);
@@ -285,64 +276,29 @@ public class SwissWrenchRadialScreen extends Screen {
         renderQuickPad(graphics, mouseX, mouseY);
     }
 
-    private void renderBlockStatePreview(GuiGraphicsExtractor graphics, BlockState blockState, int centerX, int centerY) {
+    private void renderBlockStatePreview(
+            GuiGraphicsExtractor graphics, BlockState blockState, int centerX, int centerY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
         }
-        // BER-only blocks (AI machines and engines) use an empty baked model, so preview the item.
-        if (blockState.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
-            renderItemPreview(graphics, blockState, centerX, centerY);
-            return;
-        }
-
         float yaw = mc.player != null ? mc.player.getYRot() : 0.0f;
-
-        FallingBlockRenderState renderState = new FallingBlockRenderState();
-        renderState.entityType = EntityType.FALLING_BLOCK;
-        renderState.boundingBoxWidth = 1.0f;
-        renderState.boundingBoxHeight = 1.0f;
-        renderState.lightCoords = FULL_BRIGHT;
-
-        MovingBlockRenderState moving = renderState.movingBlockRenderState;
-        moving.blockState = blockState;
-        moving.blockPos = BlockPos.ZERO;
-        moving.randomSeedPos = BlockPos.ZERO;
-        moving.cardinalLighting = CardinalLighting.DEFAULT;
-        moving.biome = mc.level.getBiome(pos);
-        moving.lightEngine = mc.level.getLightEngine();
-        moving.modelData = ModelData.EMPTY;
-
         // Slight high-side view: +X after rotateZ(PI) reads as from below; use negative pitch instead.
         Quaternionf rotation = new Quaternionf()
                 .rotateZ((float) Math.PI)
                 .rotateX((float) Math.toRadians(-25.0))
                 .rotateY((float) Math.toRadians(PREVIEW_YAW_OFFSET + yaw));
-        Vector3f translation = new Vector3f(0.0f, 0.5f, 0.0f);
-
-        graphics.entity(
-                renderState,
-                PREVIEW_SCALE,
-                translation,
+        graphics.submitPictureInPictureRenderState(new SwissWrenchPreviewRenderState(
+                blockState,
+                pos,
+                partialTick,
                 rotation,
-                null,
                 centerX - SECTOR_HALF,
                 centerY - SECTOR_HALF,
                 centerX + SECTOR_HALF,
-                centerY + SECTOR_HALF);
-    }
-
-    private void renderItemPreview(GuiGraphicsExtractor graphics, BlockState blockState, int centerX, int centerY) {
-        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(blockState.getBlock());
-        if (stack.isEmpty()) {
-            return;
-        }
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(centerX, centerY);
-        pose.scale(2.0f, 2.0f);
-        graphics.item(stack, -8, -8);
-        pose.popMatrix();
+                centerY + SECTOR_HALF,
+                PREVIEW_SCALE,
+                graphics.peekScissorStack()));
     }
 
     private static double sectorAngle(int index, int count) {
@@ -387,7 +343,7 @@ public class SwissWrenchRadialScreen extends Screen {
                 return true;
             }
             if (doneAt(mouseX, mouseY)) {
-                confirmCurrentStep();
+                onClose();
                 return true;
             }
             int sector = sectorIndexAt(mouseX, mouseY);
@@ -481,6 +437,7 @@ public class SwissWrenchRadialScreen extends Screen {
                 pos,
                 List.copyOf(chosenPropertyNames),
                 List.copyOf(chosenValueNames)));
-        onClose();
+        // Keep the radial open on the first layer so the orientation can be adjusted again.
+        rebindFromState(pendingState);
     }
 }

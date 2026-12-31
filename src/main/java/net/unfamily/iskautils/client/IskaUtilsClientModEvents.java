@@ -9,6 +9,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.unfamily.iskautils.IskaUtils;
 import net.unfamily.iskautils.item.ModItems;
 import net.unfamily.iskautils.client.model.ConnectedTextureFallbackModelLoader;
@@ -86,6 +87,11 @@ public final class IskaUtilsClientModEvents {
         event.register(ModItems.PLAYER_FAST_VECT.get(), VectorPlateIconDecorator.INSTANCE);
         event.register(ModItems.PLAYER_EXTREME_VECT.get(), VectorPlateIconDecorator.INSTANCE);
         event.register(ModItems.PLAYER_ULTRA_VECT.get(), VectorPlateIconDecorator.INSTANCE);
+    }
+
+    @SubscribeEvent
+    public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(SwissWrenchPreviewRenderState.class, SwissWrenchPreviewRenderer::new);
     }
 
     @SubscribeEvent
