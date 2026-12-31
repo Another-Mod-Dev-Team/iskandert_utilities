@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.unfamily.iskautils.block.VectorBlock;
 import net.unfamily.iskautils.events.SetWrenchDirectionBlock;
+import org.jetbrains.annotations.Nullable;
 
 /** Shared Swiss Wrench block rotation apply (legacy modes + exclusions). */
 public final class SwissWrenchRotationApplier {
@@ -31,7 +32,18 @@ public final class SwissWrenchRotationApplier {
     public static boolean isExcluded(BlockState state) {
         return state.is(WRENCH_NOT_ROTATE)
                 || state.getBlock() instanceof VectorBlock
-                || isJoinedDoubleChest(state);
+                || isJoinedDoubleChest(state)
+                || isFormedMultiblock(state);
+    }
+
+    /** A formed multiblock keeps the surrounding structure; rotating the controller would break it. */
+    public static boolean isFormedMultiblock(BlockState state) {
+        for (Property<?> property : state.getProperties()) {
+            if ("formed".equals(property.getName()) && Boolean.TRUE.equals(state.getValue(property))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -64,6 +76,33 @@ public final class SwissWrenchRotationApplier {
             }
         }
         return null;
+    }
+
+    /**
+     * Vertical and upside-down blocks with a horizontal {@code yaw} spin that yaw.
+     * Returns null when this block is not in that pose, so facing rotation can run.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @Nullable
+    private static BlockState rotateVerticalYaw(BlockState state, boolean clockwise) {
+        Property<?> facing = SwissWrenchRotationProperties.findProperty(state, "facing");
+        Property<?> yaw = SwissWrenchRotationProperties.findProperty(state, "yaw");
+        if (facing == null || yaw == null) {
+            return null;
+        }
+        Object facingValue = state.getValue(facing);
+        if (!(facingValue instanceof Direction direction) || !direction.getAxis().isVertical()) {
+            return null;
+        }
+        Object yawValue = state.getValue(yaw);
+        if (!(yawValue instanceof Direction current) || !current.getAxis().isHorizontal()) {
+            return null;
+        }
+        Direction rotated = clockwise ? rotateClockwise(current) : rotateCounterClockwise(current);
+        if (rotated == current || !yaw.getPossibleValues().contains(rotated)) {
+            return state;
+        }
+        return state.setValue((Property) yaw, (Comparable) rotated);
     }
 
     private static Direction rotateClockwise(Direction current) {
@@ -106,7 +145,10 @@ public final class SwissWrenchRotationApplier {
 
         if (isRotateMode(mode)) {
             boolean clockwise = mode == SetWrenchDirectionBlock.RotationMode.ROTATE_RIGHT;
-            if (blockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            BlockState yawRotated = rotateVerticalYaw(blockState, clockwise);
+            if (yawRotated != null) {
+                newState = yawRotated;
+            } else if (blockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
                 Direction current = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);
                 Direction rotated = clockwise ? rotateClockwise(current) : rotateCounterClockwise(current);
                 if (rotated != current) {

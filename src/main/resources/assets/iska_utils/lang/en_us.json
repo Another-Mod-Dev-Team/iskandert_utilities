@@ -1021,6 +1021,7 @@
   "item.iska_utils.swiss_wrench.radial.step_progress": "Step %s / %s",
   "item.iska_utils.swiss_wrench.radial.step.facing": "Facing",
   "item.iska_utils.swiss_wrench.radial.step.spin": "Local up",
+  "item.iska_utils.swiss_wrench.radial.step.yaw": "Front",
   "item.iska_utils.swiss_wrench.radial.step.axle": "Axle",
   "item.iska_utils.swiss_wrench.radial.step.axis": "Axis",
   "item.iska_utils.swiss_wrench.radial.dir.north": "North",

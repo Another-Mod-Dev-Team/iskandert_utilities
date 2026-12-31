@@ -58,6 +58,7 @@ public final class SwissWrenchRotationProperties {
         LABELS.put("vertical", "Vertical");
         // AE2
         LABELS.put("spin", "Spin");
+        LABELS.put("yaw", "Yaw");
         LABELS.put("push_direction", "Push");
     }
 
@@ -85,6 +86,8 @@ public final class SwissWrenchRotationProperties {
                     Component.translatable("item.iska_utils.swiss_wrench.radial.step.facing");
             case "spin" ->
                     Component.translatable("item.iska_utils.swiss_wrench.radial.step.spin");
+            case "yaw" ->
+                    Component.translatable("item.iska_utils.swiss_wrench.radial.step.yaw");
             case "axis" ->
                     Component.translatable("item.iska_utils.swiss_wrench.radial.step.axis");
             default -> Component.literal(LABELS.getOrDefault(propertyName, propertyName));
@@ -116,11 +119,19 @@ public final class SwissWrenchRotationProperties {
         Property<?> facing = findProperty(state, "facing");
         Property<?> horizontalFacing = findProperty(state, "horizontal_facing");
         Property<?> spin = findProperty(state, "spin");
+        Property<?> yaw = findProperty(state, "yaw");
         Property<?> axle = findAxleProperty(state);
         Property<?> axis = findProperty(state, "axis");
 
         if (facing != null) {
             addStep(steps, used, facing.getName());
+            // Yaw spins the front only while the push face is vertical or upside down.
+            if (yaw != null) {
+                used.add(yaw.getName());
+                if (facingIsVertical(state, facing)) {
+                    addStep(steps, used, yaw.getName());
+                }
+            }
             if (spin != null) {
                 addStep(steps, used, spin.getName());
             }
@@ -158,6 +169,11 @@ public final class SwissWrenchRotationProperties {
             }
         }
         return null;
+    }
+
+    private static boolean facingIsVertical(BlockState state, Property<?> facing) {
+        Object value = state.getValue(facing);
+        return value instanceof Direction direction && direction.getAxis().isVertical();
     }
 
     public static Property<?> findAxleProperty(BlockState state) {

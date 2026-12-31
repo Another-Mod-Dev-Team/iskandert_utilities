@@ -290,6 +290,11 @@ public class SwissWrenchRadialScreen extends Screen {
         if (mc.level == null) {
             return;
         }
+        // BER-only blocks (AI machines and engines) use an empty baked model, so preview the item.
+        if (blockState.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
+            renderItemPreview(graphics, blockState, centerX, centerY);
+            return;
+        }
 
         float yaw = mc.player != null ? mc.player.getYRot() : 0.0f;
 
@@ -325,6 +330,19 @@ public class SwissWrenchRadialScreen extends Screen {
                 centerY - SECTOR_HALF,
                 centerX + SECTOR_HALF,
                 centerY + SECTOR_HALF);
+    }
+
+    private void renderItemPreview(GuiGraphicsExtractor graphics, BlockState blockState, int centerX, int centerY) {
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(blockState.getBlock());
+        if (stack.isEmpty()) {
+            return;
+        }
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(centerX, centerY);
+        pose.scale(2.0f, 2.0f);
+        graphics.item(stack, -8, -8);
+        pose.popMatrix();
     }
 
     private static double sectorAngle(int index, int count) {
@@ -450,6 +468,8 @@ public class SwissWrenchRadialScreen extends Screen {
         chosenPropertyNames.add(propertyName);
         chosenValueNames.add(valueName);
         pendingState = chosen;
+        // Facing can enable or drop the yaw step: vertical poses have four fronts, lying poses do not.
+        steps = SwissWrenchRotationProperties.buildSteps(pendingState);
 
         if (stepIndex + 1 < steps.size()) {
             stepIndex++;
