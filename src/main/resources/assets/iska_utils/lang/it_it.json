@@ -776,7 +776,7 @@
   "item.iska_utils.swiss_wrench.radial.pad.left": "Ruota antiorario",
   "item.iska_utils.swiss_wrench.radial.pad.right": "Ruota orario",
   "item.iska_utils.swiss_wrench.radial.pad.done": "Fatto",
-  "item.iska_utils.swiss_wrench.radial.pad.done_tooltip": "Mantieni il valore attuale e continua",
+  "item.iska_utils.swiss_wrench.radial.pad.done_tooltip": "Chiudi il menu di orientamento",
   "item.iska_utils.swiss_wrench.radial.step_progress": "Passo %s / %s",
   "item.iska_utils.swiss_wrench.radial.step.facing": "Faccia",
   "item.iska_utils.swiss_wrench.radial.step.spin": "Lato alto",
