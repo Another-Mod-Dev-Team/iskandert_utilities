@@ -58,6 +58,9 @@ public class SwissWrenchRadialScreen extends Screen {
     private int selectedValueIndex;
     private RotationMode hoveredPadMode = null;
     private boolean hoveredDone = false;
+    /** State sent to the server; tick waits for it so the menu does not snap back. */
+    private BlockState awaitingState;
+    private int awaitingTicks;
 
     public SwissWrenchRadialScreen(BlockPos pos, BlockState state, List<RotationStep> steps) {
         super(Component.translatable("item.iska_utils.swiss_wrench.radial.title"));
@@ -228,6 +231,14 @@ public class SwissWrenchRadialScreen extends Screen {
         BlockState live = minecraft.level.getBlockState(pos);
         if (!live.is(originalState.getBlock())) {
             onClose();
+            return;
+        }
+        if (awaitingState != null) {
+            awaitingTicks--;
+            if (live.equals(awaitingState) || awaitingTicks <= 0) {
+                awaitingState = null;
+                rebindFromState(live);
+            }
             return;
         }
         if (!live.equals(originalState)) {
@@ -438,6 +449,8 @@ public class SwissWrenchRadialScreen extends Screen {
                 List.copyOf(chosenPropertyNames),
                 List.copyOf(chosenValueNames)));
         // Keep the radial open on the first layer so the orientation can be adjusted again.
+        awaitingState = pendingState;
+        awaitingTicks = 20;
         rebindFromState(pendingState);
     }
 }
