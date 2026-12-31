@@ -136,7 +136,7 @@ public class SwissWrenchRadialScreen extends Screen {
 
     private int padOriginY() {
         int cy = this.height / 2;
-        return steps.size() > 1 ? cy + 18 : cy + 8;
+        return cy + 8;
     }
 
     private int padButtonX(RotationMode mode) {
@@ -284,13 +284,7 @@ public class SwissWrenchRadialScreen extends Screen {
                 graphics.drawCenteredString(this.font, label, ix, iy + SECTOR_HALF + 2, hot ? 0xFFFFFF : 0xCCCCCC);
             }
 
-            graphics.drawCenteredString(this.font, currentStep().title(), cx, cy - 10, 0xFFFFFF);
-            if (steps.size() > 1) {
-                graphics.drawCenteredString(this.font,
-                        Component.translatable("item.iska_utils.swiss_wrench.radial.step_progress",
-                                stepIndex + 1, steps.size()),
-                        cx, cy + 4, 0xAAAAAA);
-            }
+            graphics.drawCenteredString(this.font, currentStep().title(), cx, cy - 4, 0xFFFFFF);
         }
 
         renderQuickPad(graphics, mouseX, mouseY);

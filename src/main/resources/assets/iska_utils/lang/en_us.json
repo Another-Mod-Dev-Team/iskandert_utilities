@@ -1025,7 +1025,6 @@
   "item.iska_utils.swiss_wrench.radial.pad.right": "Rotate clockwise",
   "item.iska_utils.swiss_wrench.radial.pad.done": "Done",
   "item.iska_utils.swiss_wrench.radial.pad.done_tooltip": "Close the orientation menu",
-  "item.iska_utils.swiss_wrench.radial.step_progress": "Step %s / %s",
   "item.iska_utils.swiss_wrench.radial.step.facing": "Facing",
   "item.iska_utils.swiss_wrench.radial.step.spin": "Local up",
   "item.iska_utils.swiss_wrench.radial.step.yaw": "Front",
