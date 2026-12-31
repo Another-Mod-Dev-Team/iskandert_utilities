@@ -65,6 +65,9 @@ public class SwissWrenchRadialScreen extends Screen {
     private int selectedValueIndex;
     private RotationMode hoveredPadMode = null;
     private boolean hoveredDone = false;
+    /** State sent to the server; tick waits for it so the menu does not snap back. */
+    private BlockState awaitingState;
+    private int awaitingTicks;
 
     public SwissWrenchRadialScreen(BlockPos pos, BlockState state, List<RotationStep> steps) {
         super(Component.translatable("item.iska_utils.swiss_wrench.radial.title"));
@@ -239,6 +242,14 @@ public class SwissWrenchRadialScreen extends Screen {
             onClose();
             return;
         }
+        if (awaitingState != null) {
+            awaitingTicks--;
+            if (live.equals(awaitingState) || awaitingTicks <= 0) {
+                awaitingState = null;
+                rebindFromState(live);
+            }
+            return;
+        }
         if (!live.equals(originalState)) {
             rebindFromState(live);
         }
@@ -287,17 +298,7 @@ public class SwissWrenchRadialScreen extends Screen {
 
     private void renderBlockStatePreview(GuiGraphics graphics, BlockState state, int centerX, int centerY) {
         Minecraft mc = Minecraft.getInstance();
-        // BER-only blocks (AI machines and engines) use an empty baked model, so preview the item.
-        if (state.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
-            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(state.getBlock());
-            if (!stack.isEmpty()) {
-                PoseStack pose = graphics.pose();
-                pose.pushPose();
-                pose.translate(centerX, centerY, 150);
-                pose.scale(2.0f, 2.0f, 1.0f);
-                graphics.renderItem(stack, -8, -8);
-                pose.popPose();
-            }
+        if (mc.level == null) {
             return;
         }
         float yaw = mc.player != null ? mc.player.getYRot() : 0.0f;
@@ -312,18 +313,45 @@ public class SwissWrenchRadialScreen extends Screen {
         pose.mulPose(Axis.YP.rotationDegrees(PREVIEW_YAW_OFFSET + yaw));
         pose.translate(-0.5f, -0.5f, -0.5f);
 
-        Lighting.setupForFlatItems();
+        Lighting.setupFor3DItems();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         try {
-            mc.getBlockRenderer().renderSingleBlock(
-                    state, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            // Baked models already carry facing. Chests and other BER blocks draw from the preview state.
+            if (state.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL) {
+                mc.getBlockRenderer().renderSingleBlock(
+                        state, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            }
+            renderBlockEntityPreview(mc, state, pose, buffers);
         } catch (Exception ignored) {
             // Some modded states may fail to render in GUI; labels still show the value.
         }
         buffers.endBatch();
-        Lighting.setupFor3DItems();
         RenderSystem.enableDepthTest();
         pose.popPose();
+    }
+
+    /** Draw the block entity with the radial option's state, so the preview shows that orientation. */
+    private void renderBlockEntityPreview(
+            Minecraft mc, BlockState state, PoseStack pose, MultiBufferSource.BufferSource buffers) {
+        net.minecraft.world.level.block.entity.BlockEntity live = mc.level.getBlockEntity(pos);
+        if (live == null) {
+            return;
+        }
+        var dispatcher = mc.getBlockEntityRenderDispatcher();
+        if (dispatcher.getRenderer(live) == null) {
+            return;
+        }
+        net.minecraft.world.level.block.entity.BlockEntity preview = live.getType().create(pos, state);
+        if (preview == null) {
+            return;
+        }
+        preview.setLevel(mc.level);
+        try {
+            preview.loadWithComponents(live.saveWithoutMetadata(mc.level.registryAccess()), mc.level.registryAccess());
+            dispatcher.renderItem(preview, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        } finally {
+            preview.setLevel(null);
+        }
     }
 
     /**
@@ -371,7 +399,7 @@ public class SwissWrenchRadialScreen extends Screen {
                 return true;
             }
             if (doneAt(mouseX, mouseY)) {
-                confirmCurrentStep();
+                onClose();
                 return true;
             }
             int sector = sectorIndexAt(mouseX, mouseY);
@@ -466,6 +494,9 @@ public class SwissWrenchRadialScreen extends Screen {
                 pos,
                 List.copyOf(chosenPropertyNames),
                 List.copyOf(chosenValueNames)));
-        onClose();
+        // Keep the radial open on the first layer so the orientation can be adjusted again.
+        awaitingState = pendingState;
+        awaitingTicks = 20;
+        rebindFromState(pendingState);
     }
 }

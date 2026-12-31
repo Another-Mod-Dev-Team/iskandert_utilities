@@ -126,10 +126,12 @@ public final class SwissWrenchRotationProperties {
         if (facing != null) {
             addStep(steps, used, facing.getName());
             // Yaw spins the front only while the push face is vertical or upside down.
+            // Mark it used when lying so the leftover loop does not offer a useless yaw step.
             if (yaw != null) {
-                used.add(yaw.getName());
                 if (facingIsVertical(state, facing)) {
                     addStep(steps, used, yaw.getName());
+                } else {
+                    used.add(yaw.getName());
                 }
             }
             if (spin != null) {
